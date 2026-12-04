@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 function RootLayout({ children }: PropsWithChildren) {
 	return (
 		<html lang="ko" className="h-full antialiased" suppressHydrationWarning>
-			<body className="bg-background text-foreground flex min-h-full flex-col">
+			<body className="bg-background text-foreground relative flex min-h-full w-full min-w-0 flex-col">
 				<ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="meki-theme">
 					{children}
 				</ThemeProvider>

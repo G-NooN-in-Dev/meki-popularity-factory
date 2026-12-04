@@ -1,6 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 
 /** 관리자 공유 비밀번호 (서버 전용) */
 const ADMIN_PASSWORD = 'ablume-ent'
@@ -49,4 +50,13 @@ async function createAdminSession() {
 	})
 }
 
-export { ADMIN_SESSION_COOKIE, createAdminSession, isAdminAuthenticated, isValidAdminPassword }
+/** 미인증이면 로그인 화면(`/admin`)으로 보낸다. */
+async function requireAdminAuth() {
+	const authenticated = await isAdminAuthenticated()
+
+	if (!authenticated) {
+		redirect('/admin')
+	}
+}
+
+export { ADMIN_SESSION_COOKIE, createAdminSession, isAdminAuthenticated, isValidAdminPassword, requireAdminAuth }

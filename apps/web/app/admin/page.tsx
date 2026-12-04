@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import PageShell from '@/components/page-shell'
 import { AdminLoginForm } from '@/features/admin/admin-login-form'
 import { isAdminAuthenticated } from '@/libs/admin-auth.server'
 
@@ -16,22 +17,22 @@ async function AdminPage() {
 
 	if (!authenticated) {
 		return (
-			<main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start justify-center gap-6 px-6 py-24">
-				<div className="flex flex-col gap-2">
-					<p className="text-muted-foreground text-sm tracking-wide uppercase">Admin</p>
-					<h1 className="text-3xl font-semibold tracking-tight">관리자 입장</h1>
-					<p className="text-muted-foreground text-sm leading-6">비밀번호를 입력해 주세요.</p>
+			<PageShell>
+				<div className="flex flex-1 flex-col items-start justify-center gap-6 py-16">
+					<div className="flex flex-col gap-2">
+						<p className="text-muted-foreground text-sm tracking-wide uppercase">관리자 페이지</p>
+						<h1 className="text-3xl font-semibold tracking-tight">당신이 관리자요?</h1>
+						<p className="text-muted-foreground text-sm leading-6">그럼 어디 한번 비밀번호를 입력해보시오.</p>
+					</div>
+					<AdminLoginForm />
 				</div>
-				<AdminLoginForm />
-			</main>
+			</PageShell>
 		)
 	}
 
 	return (
-		<main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-start justify-center gap-4 px-6 py-24">
-			<p className="text-muted-foreground text-sm tracking-wide uppercase">Admin</p>
-			<h1 className="text-3xl font-semibold tracking-tight">관리자</h1>
-			<p className="text-muted-foreground text-sm leading-6">인증되었습니다.</p>
+		<main className="flex flex-col gap-2">
+			<h1 className="text-2xl font-semibold tracking-tight">대시보드</h1>
 		</main>
 	)
 }
