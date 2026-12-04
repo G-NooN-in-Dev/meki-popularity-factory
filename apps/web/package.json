@@ -11,6 +11,7 @@
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
+		"@neondatabase/serverless": "^1.2.2",
 		"@shared/ui": "workspace:*",
 		"lucide-react": "^1.17.0",
 		"next": "16.4.6",

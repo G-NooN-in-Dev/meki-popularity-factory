@@ -7,6 +7,7 @@
 - **앱:** Next.js 16 (App Router), React 19 + React Compiler
 - **모노레포:** pnpm + Turborepo
 - **UI:** `@shared/ui` (Base UI / shadcn 스타일), Tailwind CSS v4
+- **DB:** Neon Postgres (`@neondatabase/serverless`, 서버 전용)
 - **배포:** Vercel (예정)
 
 ## 모노레포 구성

@@ -9,16 +9,22 @@
 pnpm turbo dev --filter=web
 ```
 
+## 환경 변수
+
+`apps/web/.env.example`을 참고해 `.env.local`을 만듭니다. Neon `DATABASE_URL`은 서버 전용이며 클라이언트 코드에 넣지 않습니다.
+
+DB 접근은 `libs/db.server.ts`의 `getSql()`을 Server Action / Route Handler에서만 사용합니다.
+
 ## 구조
 
-| 경로          | 역할                           |
-| ------------- | ------------------------------ |
-| `app/`        | App Router 페이지·레이아웃     |
-| `components/` | 앱 전용 UI                     |
-| `features/`   | 도메인 기능 단위               |
-| `hooks/`      | 앱 전용 훅                     |
-| `libs/`       | 상수·로더·헬퍼                 |
-| `utils/`      | 순수 유틸                      |
-| `global.css`  | Tailwind + `@shared` 토큰 연결 |
+| 경로          | 역할                                      |
+| ------------- | ----------------------------------------- |
+| `app/`        | App Router 페이지·레이아웃                |
+| `components/` | 앱 전용 UI                                |
+| `features/`   | 도메인 기능 단위                          |
+| `hooks/`      | 앱 전용 훅                                |
+| `libs/`       | 상수·로더·헬퍼 (`.server.ts` = 서버 전용) |
+| `utils/`      | 순수 유틸                                 |
+| `global.css`  | Tailwind + `@shared` 토큰 연결            |
 
 공통 UI는 `@shared/ui`를 사용합니다.
