@@ -33,6 +33,7 @@ async function AdminPage() {
 	return (
 		<main className="flex flex-col gap-2">
 			<h1 className="text-2xl font-semibold tracking-tight">대시보드</h1>
+			<p>추가 예정입니다.</p>
 		</main>
 	)
 }

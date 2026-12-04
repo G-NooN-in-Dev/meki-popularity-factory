@@ -3,6 +3,7 @@ import '@/global.css'
 import type { Metadata } from 'next'
 import type { PropsWithChildren } from 'react'
 
+import { AppToaster } from '@/components/app-toaster'
 import { ThemeProvider } from '@/components/theme-provider'
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ function RootLayout({ children }: PropsWithChildren) {
 			<body className="bg-background text-foreground relative flex min-h-full w-full min-w-0 flex-col">
 				<ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="meki-theme">
 					{children}
+					<AppToaster />
 				</ThemeProvider>
 			</body>
 		</html>
