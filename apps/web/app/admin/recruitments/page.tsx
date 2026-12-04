@@ -14,7 +14,7 @@ async function AdminRecruitmentsPage() {
 	await requireAdminAuth()
 
 	return (
-		<main className="flex flex-col gap-2">
+		<main className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
 			<h1 className="text-2xl font-semibold tracking-tight">모집공고 관리</h1>
 		</main>
 	)

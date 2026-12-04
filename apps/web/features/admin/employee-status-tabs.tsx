@@ -47,8 +47,8 @@ const tabItems = [
 /** 재직 / 휴직 / 퇴직 상태별 사원 목록 탭 */
 function EmployeeStatusTabs({ employees }: EmployeeStatusTabsProps) {
 	return (
-		<Tabs defaultValue="active" className="gap-4">
-			<TabsList className="h-auto gap-2 overflow-visible bg-transparent p-0.5 **:data-[slot=tabs-indicator]:hidden">
+		<Tabs defaultValue="active" className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">
+			<TabsList className="h-auto shrink-0 gap-2 overflow-visible bg-transparent p-0.5 **:data-[slot=tabs-indicator]:hidden">
 				{tabItems.map((tab) => {
 					const { label, triggerClassName, value } = tab
 					return (
@@ -69,7 +69,7 @@ function EmployeeStatusTabs({ employees }: EmployeeStatusTabsProps) {
 			{tabItems.map((tab) => {
 				const { emptyMessage, value } = tab
 				return (
-					<TabsContent key={value} value={value}>
+					<TabsContent key={value} value={value} className="flex min-h-0 flex-1 flex-col overflow-hidden">
 						<EmployeeList
 							employees={filterByStatus(employees, value)}
 							emptyMessage={emptyMessage}

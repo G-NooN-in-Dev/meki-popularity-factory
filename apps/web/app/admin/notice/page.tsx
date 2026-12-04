@@ -17,7 +17,7 @@ async function AdminNoticePage() {
 	const { notice } = await loadAdminNoticePage()
 
 	return (
-		<main className="flex flex-col gap-6">
+		<main className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
 			<div className="flex flex-col gap-2">
 				<h1 className="text-2xl font-semibold tracking-tight">공지 관리</h1>
 				<p className="text-muted-foreground text-sm">작성된 공지는 메인 페이지에 표시됩니다.</p>

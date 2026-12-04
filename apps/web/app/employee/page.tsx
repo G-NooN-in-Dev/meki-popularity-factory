@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 function EmployeeTodayRecruitmentPage() {
 	return (
-		<main className="flex flex-col gap-2">
+		<main className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
 			<h1 className="text-2xl font-semibold tracking-tight">금일의 모집공고</h1>
 			<p>추가 예정입니다.</p>
 		</main>

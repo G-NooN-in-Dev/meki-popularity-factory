@@ -14,6 +14,8 @@ type EmployeeListProps = {
 	emptyMessage?: string
 	/** 휴직/퇴직 탭에서 사유 컬럼 표시 */
 	showStatusReason?: boolean
+	/** 관리자 편집 버튼. 사원 페이지에서는 false */
+	showEdit?: boolean
 }
 
 type SortKey = 'name' | 'star'
@@ -96,7 +98,8 @@ function SortableHead({ label, sortKey, sort, onSort }: SortableHeadProps) {
 function EmployeeList({
 	employees,
 	emptyMessage = '등록된 사원이 없습니다.',
-	showStatusReason = false
+	showStatusReason = false,
+	showEdit = true
 }: EmployeeListProps) {
 	const [sort, setSort] = useState<SortState | null>(null)
 	const columnCount = showStatusReason ? 5 : 4
@@ -111,48 +114,57 @@ function EmployeeList({
 	}
 
 	return (
-		<Table containerClassName="rounded-md border border-border">
-			<TableHeader className="[&_tr]:border-border/40">
-				<TableRow className="border-border/40 hover:bg-transparent">
-					<TableHead className="w-16">번호</TableHead>
-					<SortableHead label="이름" sortKey="name" sort={sort} onSort={handleSort} />
-					<SortableHead label="★ 티어" sortKey="star" sort={sort} onSort={handleSort} />
-					{showStatusReason ? <TableHead>휴직/퇴직 사유</TableHead> : null}
-					<TableHead>비고</TableHead>
-				</TableRow>
-			</TableHeader>
-			<TableBody>
-				{sortedEmployees.length === 0 ? (
-					<TableRow className="border-border/40">
-						<TableCell colSpan={columnCount} className="text-muted-foreground h-48 text-center">
-							{emptyMessage}
-						</TableCell>
+		// absolute inset으로 남은 높이를 확정 → overflow가 테이블 안에서만 동작
+		<div className="relative min-h-0 w-full flex-1">
+			<Table containerClassName="absolute inset-0 overflow-auto rounded-md border border-border">
+				<TableHeader sticky className="[&_tr]:border-border/40 [&>tr>th]:bg-background">
+					<TableRow className="border-border/40 hover:bg-transparent">
+						<TableHead className="w-16">번호</TableHead>
+						<SortableHead label="이름" sortKey="name" sort={sort} onSort={handleSort} />
+						<SortableHead label="★ 티어" sortKey="star" sort={sort} onSort={handleSort} />
+						{showStatusReason ? <TableHead>휴직/퇴직 사유</TableHead> : null}
+						<TableHead>비고</TableHead>
 					</TableRow>
-				) : (
-					sortedEmployees.map((employee, index) => {
-						const { id, name, note, star, statusReason } = employee
-						return (
-							<TableRow key={id} className="border-border/40">
-								<TableCell className="tabular-nums">{index + 1}</TableCell>
-								<TableCell>
-									<div className="flex items-center gap-2">
-										<span className="font-medium">{name}</span>
-										<EmployeeEditDialog employee={employee} />
-									</div>
-								</TableCell>
-								<TableCell>
-									<StarTier star={star} />
-								</TableCell>
-								{showStatusReason ? (
-									<TableCell className={cn(!statusReason && 'text-muted-foreground')}>{statusReason || '—'}</TableCell>
-								) : null}
-								<TableCell className={cn(!note && 'text-muted-foreground')}>{note || '—'}</TableCell>
-							</TableRow>
-						)
-					})
-				)}
-			</TableBody>
-		</Table>
+				</TableHeader>
+				<TableBody>
+					{sortedEmployees.length === 0 ? (
+						<TableRow className="border-border/40">
+							<TableCell colSpan={columnCount} className="text-muted-foreground h-48 text-center">
+								{emptyMessage}
+							</TableCell>
+						</TableRow>
+					) : (
+						sortedEmployees.map((employee, index) => {
+							const { id, name, note, star, statusReason } = employee
+							return (
+								<TableRow key={id} className="border-border/40">
+									<TableCell className="tabular-nums">{index + 1}</TableCell>
+									<TableCell>
+										{showEdit ? (
+											<div className="flex items-center gap-2">
+												<span className="font-medium">{name}</span>
+												<EmployeeEditDialog employee={employee} />
+											</div>
+										) : (
+											<span className="font-medium">{name}</span>
+										)}
+									</TableCell>
+									<TableCell>
+										<StarTier star={star} />
+									</TableCell>
+									{showStatusReason ? (
+										<TableCell className={cn(!statusReason && 'text-muted-foreground')}>
+											{statusReason || '—'}
+										</TableCell>
+									) : null}
+									<TableCell className={cn(!note && 'text-muted-foreground')}>{note || '—'}</TableCell>
+								</TableRow>
+							)
+						})
+					)}
+				</TableBody>
+			</Table>
+		</div>
 	)
 }
 
