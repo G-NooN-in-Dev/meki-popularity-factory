@@ -3,18 +3,24 @@ import '@/global.css'
 import type { Metadata } from 'next'
 import type { PropsWithChildren } from 'react'
 
+import { ThemeProvider } from '@/components/theme-provider'
+
 export const metadata: Metadata = {
 	title: {
-		default: 'Meki Popularity Factory',
-		template: '%s | Meki Popularity Factory'
+		default: '어블룸 엔터테인먼트',
+		template: '%s | 어블룸 엔터테인먼트'
 	},
-	description: '기획 준비 중'
+	description: '어블룸 엔터테인먼트'
 }
 
 function RootLayout({ children }: PropsWithChildren) {
 	return (
-		<html lang="ko" className="h-full antialiased">
-			<body className="bg-background text-foreground flex min-h-full flex-col">{children}</body>
+		<html lang="ko" className="h-full antialiased" suppressHydrationWarning>
+			<body className="bg-background text-foreground flex min-h-full flex-col">
+				<ThemeProvider attribute="class" defaultTheme="system" enableSystem storageKey="meki-theme">
+					{children}
+				</ThemeProvider>
+			</body>
 		</html>
 	)
 }
