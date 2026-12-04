@@ -3,6 +3,7 @@
 import { Button } from '@shared/ui/button'
 import { Input } from '@shared/ui/input'
 import { Label } from '@shared/ui/label'
+import { Spinner } from '@shared/ui/spinner'
 import { useActionState } from 'react'
 
 import { type AdminLoginState, loginAdmin } from '@/app/admin/actions'
@@ -36,7 +37,14 @@ function AdminLoginForm() {
 			) : null}
 
 			<Button type="submit" disabled={pending}>
-				{pending ? '확인 중…' : '입장'}
+				{pending ? (
+					<>
+						확인 중
+						<Spinner />
+					</>
+				) : (
+					'확인 완료'
+				)}
 			</Button>
 		</form>
 	)
