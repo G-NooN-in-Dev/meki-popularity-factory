@@ -8,7 +8,8 @@
 
 - `@custom-variant dark`로 class 기반 다크 모드를 사용합니다.
 - 루트(`html`)에 `dark` 클래스를 붙여 제어합니다. (앱: `next-themes`, localStorage 키 `meki-theme`)
-- `.dark`에서 `--color-grayscale-*`와 시맨틱 색(`background`, `card`, `foreground` 등)을 재매핑합니다. 기존 `text-grayscale-*` / `bg-grayscale-*`가 파일별 `dark:` 없이 어두워집니다.
+- 브랜드 테마: 라이트=`tangerine`(귤), 다크=`grape`(포도). 시맨틱 `primary`/`accent`/`ring`/`sidebar-*`가 모드에 맞게 재매핑됩니다.
+- `.dark`에서 `--color-grayscale-*`(포도빛 뉴트럴)와 시맨틱 색을 재매핑합니다. 기존 `text-grayscale-*` / `bg-grayscale-*`가 파일별 `dark:` 없이 어두워집니다.
 - `bg-white` 등 토큰 밖 색은 `bg-card` / `bg-background`로 바꾸거나 `dark:`를 붙입니다.
 - 예시: `dark:bg-grayscale-900 dark:text-grayscale-100` (필요 시 명시적 오버라이드)
 
@@ -33,13 +34,18 @@
 
 ## colors (`--color-*`)
 
+- 브랜드 팔레트
+  - `tangerine` (귤): 라이트 모드 주조. `50..950` + 기본값 `#f97914`
+  - `grape` (포도): 다크 모드 주조. `50..950` + 기본값 `#9b4dff`
+  - 예: `bg-tangerine-500`, `text-grape-400`, `ring-tangerine`
 - 파스텔 팔레트: `pastel-red`, `pastel-magenta`, `pastel-orange`, `pastel-yellow`, `pastel-green`, `pastel-blue`, `pastel-navy`, `pastel-purple`
   - Tailwind 기본 색상명(`red`, `blue` 등)과 충돌하지 않도록 `pastel-` 접두사 사용
   - 각 팔레트는 기본값(`--color-pastel-red` 등)과 `50..950` 스케일 제공
-- 기본 텍스트/보더: `grayscale`
+- 기본 텍스트/보더: `grayscale` (라이트=웜 뉴트럴, 다크=포도빛 뉴트럴)
 - 상태색: `success`, `warning`, `danger`, `info`
   - `50`, `100`, `500`, `700` 및 기본값 제공
 - `@shared/ui` 시맨틱 색상: `background`, `foreground`, `primary`, `secondary`, `muted`, `destructive`, `border`, `input`, `ring`
+  - 라이트 `primary`/`ring` → `tangerine`, 다크 → `grape`
 - `@shared/ui` 플로팅·오버레이: `popover`, `popover-foreground`, `card`, `card-foreground`, `accent`, `accent-foreground`
   - Dialog, Popover, Select, Combobox 등 `bg-popover` 사용 컴포넌트에 필요
 - `@shared/ui` Sidebar: `sidebar`, `sidebar-foreground`, `sidebar-accent`, `sidebar-accent-foreground`, `sidebar-border`, `sidebar-ring` 등
@@ -97,9 +103,9 @@
 
 ## backgroundImage (`--background-image-*`)
 
-- Radial: `bg-radial-pastel-blue`, `bg-radial-pastel-red`, `bg-radial-pastel-purple`
-- Linear: `bg-linear-sky`, `bg-linear-sunrise`, `bg-linear-mint`
-- Multi-layer: `bg-mesh-soft`
+- Radial: `bg-radial-pastel-blue`, `bg-radial-pastel-red`, `bg-radial-pastel-purple`, `bg-radial-tangerine`, `bg-radial-grape`
+- Linear: `bg-linear-sky`, `bg-linear-sunrise`, `bg-linear-mint`, `bg-linear-tangerine`, `bg-linear-grape`
+- Multi-layer: `bg-mesh-soft`, `bg-mesh-tangerine`, `bg-mesh-grape`
 
 ## keyframes / animation
 
