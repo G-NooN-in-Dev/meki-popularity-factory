@@ -22,7 +22,7 @@ async function AdminPage() {
 					<div className="flex flex-col gap-2">
 						<p className="text-muted-foreground text-sm tracking-wide uppercase">관리자 페이지</p>
 						<h1 className="text-3xl font-semibold tracking-tight">당신이 관리자요?</h1>
-						<p className="text-muted-foreground text-sm leading-6">그럼 어디 한번 비밀번호를 입력해보시오.</p>
+						<p className="text-muted-foreground text-sm/6">그럼 어디 한번 비밀번호를 입력해보시오.</p>
 					</div>
 					<AdminLoginForm />
 				</div>

@@ -7,5 +7,6 @@
 	"editor.codeActionsOnSave": {
 		"source.fixAll.eslint": "always"
 	},
+	"tailwindCSS.lint.suggestCanonicalClasses": "ignore",
 	"json.schemaDownload.enable": true
 }

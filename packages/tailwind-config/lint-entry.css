@@ -1,0 +1,6 @@
+/**
+ * ESLint(better-tailwindcss)용 진입점.
+ * 앱 global.css와 동일하게 tailwindcss + 공통 토큰을 로드한다.
+ */
+@import 'tailwindcss';
+@import './base.css';

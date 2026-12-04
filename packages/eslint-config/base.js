@@ -9,8 +9,10 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort'
 import pluginReactHooks from 'eslint-plugin-react-hooks'
 import unicornPlugin from 'eslint-plugin-unicorn'
 import tailwindcssPlugin from 'eslint-plugin-tailwindcss'
+import betterTailwindcssPlugin from 'eslint-plugin-better-tailwindcss'
 
 const sharedTailwindConfigPath = fileURLToPath(new URL('../tailwind-config/theme.css', import.meta.url))
+const sharedTailwindEntryPoint = fileURLToPath(new URL('../tailwind-config/lint-entry.css', import.meta.url))
 
 /**
  * A shared ESLint configuration for the repository.
@@ -82,18 +84,26 @@ export const config = [
 	// tailwindcss
 	...tailwindcssPlugin.configs['flat/recommended'],
 	{
+		plugins: {
+			'better-tailwindcss': betterTailwindcssPlugin
+		},
 		settings: {
 			tailwindcss: {
 				config: sharedTailwindConfigPath,
 				callees: ['classnames', 'clsx', 'ctl', 'cn', 'twMerge']
+			},
+			'better-tailwindcss': {
+				entryPoint: sharedTailwindEntryPoint
 			}
 		},
 		rules: {
 			'tailwindcss/classnames-order': 'off',
 			'tailwindcss/no-custom-classname': 'off',
 			'tailwindcss/no-contradicting-classname': 'warn',
-			'tailwindcss/enforces-shorthand': 'warn',
-			'tailwindcss/no-unnecessary-arbitrary-value': 'warn'
+			// IntelliSense suggestCanonicalClasses와 동일 — 저장 시 source.fixAll.eslint로 자동 수정
+			'tailwindcss/enforces-shorthand': 'off',
+			'tailwindcss/no-unnecessary-arbitrary-value': 'off',
+			'better-tailwindcss/enforce-canonical-classes': 'warn'
 		}
 	},
 	{
