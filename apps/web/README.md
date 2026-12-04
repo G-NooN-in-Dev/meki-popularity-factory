@@ -11,9 +11,18 @@ pnpm turbo dev --filter=web
 
 ## 환경 변수
 
-`apps/web/.env.example`을 참고해 `.env.local`을 만듭니다. Neon `DATABASE_URL`은 서버 전용이며 클라이언트 코드에 넣지 않습니다.
+`apps/web/.env.example`을 참고해 `.env.local`을 만듭니다. Neon URL은 서버 전용이며 클라이언트 코드에 넣지 않습니다.
 
-DB 접근은 `libs/db.server.ts`의 `getSql()`을 Server Action / Route Handler에서만 사용합니다.
+- `DATABASE_URL` — 앱 쿼리 (pooled 권장)
+- `DATABASE_URL_UNPOOLED` — Drizzle 마이그레이션용 direct URL
+
+DB 접근은 `libs/db.server.ts`의 `getDb()`을 Server Action / Route Handler에서만 사용합니다. 스키마는 `libs/db/schema.ts`입니다.
+
+```sh
+pnpm --filter web db:generate   # 스키마 → SQL 마이그레이션
+pnpm --filter web db:migrate    # 마이그레이션 적용
+pnpm --filter web db:studio     # Drizzle Studio
+```
 
 ## 구조
 
