@@ -1,4 +1,4 @@
-import { pgEnum, pgTable, serial, smallint, varchar } from 'drizzle-orm/pg-core'
+import { pgEnum, pgTable, serial, smallint, text, timestamp, varchar } from 'drizzle-orm/pg-core'
 
 /** 사원 상태: 재직 / 휴직 / 퇴직 (서로 배타) */
 const employeeStatusEnum = pgEnum('employee_status', ['active', 'absent', 'retired'])
@@ -15,4 +15,14 @@ const employees = pgTable('employees', {
 	note: varchar('note', { length: 500 }).notNull().default('')
 })
 
-export { employees, employeeStatusEnum }
+/**
+ * 사이트 공지 — 행은 최대 1개만 유지한다.
+ * 장문·여러 문단은 body에 개행으로 저장한다.
+ */
+const siteNotice = pgTable('site_notice', {
+	id: serial('id').primaryKey(),
+	body: text('body').notNull().default(''),
+	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+})
+
+export { employees, employeeStatusEnum, siteNotice }

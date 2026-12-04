@@ -1,19 +1,37 @@
 import { Button } from '@shared/ui/button'
+import { Separator } from '@shared/ui/separator'
 import Link from 'next/link'
 
 import PageShell from '@/components/page-shell'
+import HomeNotice from '@/features/home/home-notice'
+import { loadHomePage } from '@/libs/home.loader'
 
-function HomePage() {
+async function HomePage() {
+	const { notice } = await loadHomePage()
+	const noticeBody = notice?.body.trim() ?? ''
+
 	return (
 		<PageShell>
-			<div className="flex flex-1 flex-col items-center justify-center gap-6 py-16">
-				<p className="text-muted-foreground text-sm tracking-widest uppercase">Welcome</p>
-				<h1 className="text-4xl font-semibold tracking-tight">안녕하세요</h1>
-				<p className="text-muted-foreground max-w-xl text-base/7">어블룸 엔터테인먼트 입니다</p>
-				<Button>추가 예정입니다</Button>
-				<Link href="/admin" className="text-muted-foreground text-sm hover:underline">
-					<Button variant="outline">(임시) 관리자용</Button>
-				</Link>
+			<div className="flex flex-1 flex-col items-center justify-center gap-10 py-16">
+				<div className="flex flex-col items-center gap-6">
+					<p className="text-muted-foreground text-sm tracking-widest uppercase">Welcome</p>
+					<h1 className="text-4xl font-semibold tracking-tight">안녕하세요</h1>
+					<h3 className="text-muted-foreground max-w-xl text-lg/7 font-semibold">어블룸 엔터테인먼트 입니다</h3>
+					<div className="grid w-full grid-cols-2 gap-2">
+						<Link href="/employee" className="text-muted-foreground w-full text-sm hover:underline">
+							<Button variant="default" className="border-border w-full border opacity-85 hover:scale-105">
+								사원 페이지
+							</Button>
+						</Link>
+						<Link href="/admin" className="text-muted-foreground w-full text-sm hover:underline">
+							<Button variant="secondary" className="border-border w-full border hover:scale-105">
+								관리자 페이지
+							</Button>
+						</Link>
+					</div>
+					<Separator />
+					{noticeBody ? <HomeNotice body={noticeBody} /> : null}
+				</div>
 			</div>
 		</PageShell>
 	)
