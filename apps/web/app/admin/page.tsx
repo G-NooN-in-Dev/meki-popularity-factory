@@ -18,7 +18,7 @@ async function AdminPage() {
 	if (!authenticated) {
 		return (
 			<PageShell>
-				<div className="flex flex-1 flex-col items-start justify-center gap-6 py-16">
+				<div className="flex flex-1 flex-col items-center justify-center gap-6 py-16">
 					<div className="flex flex-col gap-2">
 						<p className="text-muted-foreground text-sm tracking-wide uppercase">관리자 페이지</p>
 						<h1 className="text-3xl font-semibold tracking-tight">당신이 관리자요?</h1>
