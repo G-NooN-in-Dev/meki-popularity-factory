@@ -1,5 +1,6 @@
 import '@/global.css'
 
+import { Analytics } from '@vercel/analytics/next'
 import type { Metadata } from 'next'
 import type { PropsWithChildren } from 'react'
 
@@ -22,6 +23,7 @@ function RootLayout({ children }: PropsWithChildren) {
 					{children}
 					<AppToaster />
 				</ThemeProvider>
+				<Analytics />
 			</body>
 		</html>
 	)
