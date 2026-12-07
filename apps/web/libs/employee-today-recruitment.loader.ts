@@ -1,3 +1,5 @@
+import { connection } from 'next/server'
+
 import { type Employee, getEmployees } from '@/libs/employees.server'
 import { getTodayRecruitmentDetail, type TodayRecruitmentDetail } from '@/libs/recruitment.server'
 
@@ -8,8 +10,14 @@ type EmployeeTodayRecruitmentPageData = {
 	nowIso: string
 }
 
-/** 사원 — 오늘의 모집공고 */
+/**
+ * 사원 — 오늘의 모집공고.
+ * 이 페이지는 쿠키를 읽지 않아 빌드 결과가 캐시될 수 있다.
+ * connection()으로 요청마다 다시 그려, 자정 이후 지난 공고 삭제와 오늘 공고 조회가 실행되게 한다.
+ */
 async function loadEmployeeTodayRecruitmentPage(): Promise<EmployeeTodayRecruitmentPageData> {
+	await connection()
+
 	const [employees, today] = await Promise.all([getEmployees(), getTodayRecruitmentDetail()])
 
 	return {

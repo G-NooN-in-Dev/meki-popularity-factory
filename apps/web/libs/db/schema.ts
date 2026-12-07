@@ -30,7 +30,7 @@ const siteNotice = pgTable('site_notice', {
 
 /**
  * 모집공고.
- * 금일(KST) 기준 startsAt 날짜가 오늘인 공고만 노출하고, 자정이 지나면 사라진다.
+ * 금일(KST) 공고만 유지한다. 자정이 지난 공고는 조회·신청 시 DB에서 삭제된다.
  */
 const recruitment = pgTable('recruitment', {
 	id: serial('id').primaryKey(),

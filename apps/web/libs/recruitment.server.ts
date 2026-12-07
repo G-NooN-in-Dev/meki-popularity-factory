@@ -116,10 +116,25 @@ function isRecruitmentError(error: unknown): error is RecruitmentError {
 	return error instanceof Error && recruitmentErrorBrand in error
 }
 
+/**
+ * KST 오늘 0시보다 시작 시각이 이른 공고를 삭제한다.
+ * 멤버 행은 recruitment FK onDelete cascade로 함께 지워진다.
+ * 별도 스케줄러 없이, 공고를 읽거나 바꿀 때마다 실행해 자정 이후 지난 공고가 남지 않게 한다.
+ */
+async function deleteExpiredRecruitment(now: Date): Promise<void> {
+	const db = getDb()
+	const { start } = getKstDayRange(now)
+
+	await db.delete(recruitment).where(lt(recruitment.startsAt, start))
+}
+
 /** startsAt 기준 금일(KST) 공고 1건 (최신) */
 async function getTodayRecruitment(): Promise<Recruitment | null> {
+	const now = new Date()
+	await deleteExpiredRecruitment(now)
+
 	const db = getDb()
-	const { start, end } = getKstDayRange(new Date())
+	const { start, end } = getKstDayRange(now)
 
 	const [row] = await db
 		.select()
@@ -351,6 +366,9 @@ async function createRecruitment(input: CreateRecruitmentInput): Promise<Recruit
 
 /** 금일(KST) 공고 행을 읽고, 없거나 오늘 공고가 아니면 에러 */
 async function getEditableTodayRecruitmentRow(recruitmentId: number): Promise<Recruitment> {
+	const now = new Date()
+	await deleteExpiredRecruitment(now)
+
 	const db = getDb()
 	const [row] = await db.select().from(recruitment).where(eq(recruitment.id, recruitmentId)).limit(1)
 
@@ -358,7 +376,7 @@ async function getEditableTodayRecruitmentRow(recruitmentId: number): Promise<Re
 		throw recruitmentError('모집공고를 찾을 수 없습니다.')
 	}
 
-	const { start, end } = getKstDayRange(new Date())
+	const { start, end } = getKstDayRange(now)
 
 	if (row.startsAt < start || row.startsAt >= end) {
 		throw recruitmentError('오늘의 모집공고만 수정·삭제할 수 있습니다.')
@@ -499,6 +517,7 @@ async function updateRecruitmentCapacity(input: UpdateRecruitmentCapacityInput):
 
 	const db = getDb()
 	const now = new Date()
+	await deleteExpiredRecruitment(now)
 
 	const [row] = await db.select().from(recruitment).where(eq(recruitment.id, input.recruitmentId)).limit(1)
 
@@ -567,6 +586,7 @@ async function applyToRecruitment(input: ApplyToRecruitmentInput): Promise<Apply
 
 	const db = getDb()
 	const now = new Date()
+	await deleteExpiredRecruitment(now)
 
 	const [row] = await db.select().from(recruitment).where(eq(recruitment.id, input.recruitmentId)).limit(1)
 
@@ -671,6 +691,7 @@ type WithdrawCoreOptions = {
 async function withdrawMemberCore(options: WithdrawCoreOptions): Promise<WithdrawFromRecruitmentResult> {
 	const db = getDb()
 	const now = new Date()
+	await deleteExpiredRecruitment(now)
 
 	const [row] = await db.select().from(recruitment).where(eq(recruitment.id, options.recruitmentId)).limit(1)
 
