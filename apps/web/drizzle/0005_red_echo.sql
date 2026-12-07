@@ -1,0 +1,1 @@
+ALTER TYPE "public"."recruitment_member_role" ADD VALUE 'waitlisted';

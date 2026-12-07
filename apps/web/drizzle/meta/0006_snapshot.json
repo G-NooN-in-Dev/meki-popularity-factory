@@ -1,0 +1,256 @@
+{
+	"id": "017450c9-4272-4202-a0c4-01deaec491f8",
+	"prevId": "4aa3849b-6e88-4a02-b752-7bb92b0df5e8",
+	"version": "7",
+	"dialect": "postgresql",
+	"tables": {
+		"public.employees": {
+			"name": "employees",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"name": {
+					"name": "name",
+					"type": "varchar(255)",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"star": {
+					"name": "star",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"status": {
+					"name": "status",
+					"type": "employee_status",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'active'"
+				},
+				"status_reason": {
+					"name": "status_reason",
+					"type": "varchar(500)",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				},
+				"note": {
+					"name": "note",
+					"type": "varchar(500)",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.recruitment_members": {
+			"name": "recruitment_members",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"recruitment_id": {
+					"name": "recruitment_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"employee_id": {
+					"name": "employee_id",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"role": {
+					"name": "role",
+					"type": "recruitment_member_role",
+					"typeSchema": "public",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"seat_order": {
+					"name": "seat_order",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"cancel_password_hash": {
+					"name": "cancel_password_hash",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"recruitment_members_recruitment_id_recruitments_id_fk": {
+					"name": "recruitment_members_recruitment_id_recruitments_id_fk",
+					"tableFrom": "recruitment_members",
+					"tableTo": "recruitments",
+					"columnsFrom": ["recruitment_id"],
+					"columnsTo": ["id"],
+					"onDelete": "cascade",
+					"onUpdate": "no action"
+				},
+				"recruitment_members_employee_id_employees_id_fk": {
+					"name": "recruitment_members_employee_id_employees_id_fk",
+					"tableFrom": "recruitment_members",
+					"tableTo": "employees",
+					"columnsFrom": ["employee_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {
+				"recruitment_members_recruitment_employee_uid": {
+					"name": "recruitment_members_recruitment_employee_uid",
+					"nullsNotDistinct": false,
+					"columns": ["recruitment_id", "employee_id"]
+				},
+				"recruitment_members_recruitment_seat_uid": {
+					"name": "recruitment_members_recruitment_seat_uid",
+					"nullsNotDistinct": false,
+					"columns": ["recruitment_id", "seat_order"]
+				}
+			},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.recruitments": {
+			"name": "recruitments",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"starts_at": {
+					"name": "starts_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"opens_at": {
+					"name": "opens_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"capacity": {
+					"name": "capacity",
+					"type": "smallint",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 8
+				},
+				"description": {
+					"name": "description",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				},
+				"created_at": {
+					"name": "created_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		},
+		"public.site_notice": {
+			"name": "site_notice",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "serial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"body": {
+					"name": "body",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "''"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "timestamp with time zone",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "now()"
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {},
+			"isRLSEnabled": false
+		}
+	},
+	"enums": {
+		"public.employee_status": {
+			"name": "employee_status",
+			"schema": "public",
+			"values": ["active", "absent", "retired"]
+		},
+		"public.recruitment_member_role": {
+			"name": "recruitment_member_role",
+			"schema": "public",
+			"values": ["fixed", "applied", "waitlisted"]
+		}
+	},
+	"schemas": {},
+	"sequences": {},
+	"roles": {},
+	"policies": {},
+	"views": {},
+	"_meta": {
+		"columns": {},
+		"schemas": {},
+		"tables": {}
+	}
+}
