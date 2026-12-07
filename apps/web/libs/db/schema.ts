@@ -1,7 +1,10 @@
-import { pgEnum, pgTable, serial, smallint, text, timestamp, varchar } from 'drizzle-orm/pg-core'
+import { integer, pgEnum, pgTable, serial, smallint, text, timestamp, unique, varchar } from 'drizzle-orm/pg-core'
 
 /** 사원 상태: 재직 / 휴직 / 퇴직 (서로 배타) */
 const employeeStatusEnum = pgEnum('employee_status', ['active', 'absent', 'retired'])
+
+/** 모집 좌석 역할: 우대멤버(fixed) / 신청(본인원) / 예비 */
+const recruitmentMemberRoleEnum = pgEnum('recruitment_member_role', ['fixed', 'applied', 'waitlisted'])
 
 /** 사원 */
 const employees = pgTable('employees', {
@@ -25,4 +28,48 @@ const siteNotice = pgTable('site_notice', {
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
 })
 
-export { employees, employeeStatusEnum, siteNotice }
+/**
+ * 모집공고.
+ * 금일(KST) 기준 startsAt 날짜가 오늘인 공고만 노출하고, 자정이 지나면 사라진다.
+ */
+const recruitment = pgTable('recruitment', {
+	id: serial('id').primaryKey(),
+	/** 실제 작업 시작 시각 */
+	startsAt: timestamp('starts_at', { withTimezone: true }).notNull(),
+	/** 모집(신청) 오픈 시각 */
+	opensAt: timestamp('opens_at', { withTimezone: true }).notNull(),
+	/** 총 모집 인원(우대멤버 포함). 1~8, 1명 단위 */
+	capacity: smallint('capacity').notNull().default(8),
+	description: text('description').notNull().default(''),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+})
+
+/**
+ * 모집공고 좌석·예비 멤버.
+ * 본인원(fixed/applied): seatOrder 0..(capacity-1) 좌→우 교차 배치.
+ * 예비(waitlisted): seatOrder capacity, capacity+1, … (예비번호 = 예비 대기열 순번 1, 2, …).
+ */
+const recruitmentMembers = pgTable(
+	'recruitment_members',
+	{
+		id: serial('id').primaryKey(),
+		recruitmentId: integer('recruitment_id')
+			.notNull()
+			.references(() => recruitment.id, { onDelete: 'cascade' }),
+		employeeId: integer('employee_id')
+			.notNull()
+			.references(() => employees.id),
+		role: recruitmentMemberRoleEnum('role').notNull(),
+		/** 0-based 채움 순서 (좌1, 우1, 좌2, …) */
+		seatOrder: smallint('seat_order').notNull(),
+		/** 취소 비밀번호 해시 (신청·예비). 우대는 null — 관리자만 취소. 클라로 내려보내지 않음 */
+		cancelPasswordHash: text('cancel_password_hash'),
+		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow()
+	},
+	(table) => [
+		unique('recruitment_members_recruitment_employee_uid').on(table.recruitmentId, table.employeeId),
+		unique('recruitment_members_recruitment_seat_uid').on(table.recruitmentId, table.seatOrder)
+	]
+)
+
+export { employees, employeeStatusEnum, recruitment, recruitmentMemberRoleEnum, recruitmentMembers, siteNotice }

@@ -1,0 +1,1 @@
+ALTER TABLE "recruitment_members" ADD COLUMN "cancel_password_hash" text;
