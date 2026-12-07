@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 const EMPLOYEE_NAV_ITEMS = [
-	{ href: '/employee', label: '금일의 모집공고', exact: true },
+	{ href: '/employee', label: '오늘의 모집공고', exact: true },
 	{ href: '/employee/list', label: '사원 목록', exact: false }
 ] as const
 
