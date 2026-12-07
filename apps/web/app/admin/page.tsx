@@ -2,7 +2,10 @@ import type { Metadata } from 'next'
 
 import PageShell from '@/components/page-shell'
 import { AdminLoginForm } from '@/features/admin/admin-login-form'
+import LiveRefresh from '@/features/recruitment/live-refresh'
+import RecruitmentStatusPanel from '@/features/recruitment/recruitment-status-panel'
 import { isAdminAuthenticated } from '@/libs/admin-auth.server'
+import { loadAdminDashboardPage } from '@/libs/admin-dashboard.loader'
 
 export const metadata: Metadata = {
 	title: '관리자',
@@ -30,10 +33,21 @@ async function AdminPage() {
 		)
 	}
 
+	const { today } = await loadAdminDashboardPage()
+
 	return (
-		<main className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
-			<h1 className="text-2xl font-semibold tracking-tight">대시보드</h1>
-			<p>추가 예정입니다.</p>
+		<main className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+			<LiveRefresh />
+			<div className="flex flex-col gap-2">
+				<h1 className="text-2xl font-semibold tracking-tight">오늘의 모집공고</h1>
+				<p className="text-muted-foreground text-sm">오늘의 모집공고 현황입니다.</p>
+			</div>
+
+			{today ? (
+				<RecruitmentStatusPanel detail={today} />
+			) : (
+				<p className="text-muted-foreground text-sm">오늘 생성한 모집공고가 없습니다.</p>
+			)}
 		</main>
 	)
 }
