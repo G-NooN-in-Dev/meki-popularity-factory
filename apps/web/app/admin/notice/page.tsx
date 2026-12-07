@@ -3,9 +3,10 @@ import type { Metadata } from 'next'
 import NoticeEditForm from '@/features/admin/notice-edit-form'
 import { requireAdminAuth } from '@/libs/admin-auth.server'
 import { loadAdminNoticePage } from '@/libs/admin-notice.loader'
+import { PAGE_META } from '@/libs/page-meta-constants'
 
 export const metadata: Metadata = {
-	title: '공지 관리',
+	...PAGE_META.adminNotice,
 	robots: {
 		index: false,
 		follow: false

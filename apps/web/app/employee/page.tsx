@@ -3,9 +3,10 @@ import type { Metadata } from 'next'
 import TodayRecruitmentPanel from '@/features/employee/today-recruitment-panel'
 import LiveRefresh from '@/features/recruitment/live-refresh'
 import { loadEmployeeTodayRecruitmentPage } from '@/libs/employee-today-recruitment.loader'
+import { PAGE_META } from '@/libs/page-meta-constants'
 
 export const metadata: Metadata = {
-	title: '오늘의 모집공고',
+	...PAGE_META.employee,
 	robots: {
 		index: false,
 		follow: false

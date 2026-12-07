@@ -6,13 +6,21 @@ import type { PropsWithChildren } from 'react'
 
 import { AppToaster } from '@/components/app-toaster'
 import { ThemeProvider } from '@/components/theme-provider'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/libs/site-constants'
 
 export const metadata: Metadata = {
+	metadataBase: new URL(SITE_URL),
 	title: {
-		default: '어블룸 엔터테인먼트',
-		template: '%s | 어블룸 엔터테인먼트'
+		default: SITE_NAME,
+		template: `%s | ${SITE_NAME}`
 	},
-	description: '어블룸 엔터테인먼트'
+	description: SITE_DESCRIPTION,
+	// title/description은 각 page의 metadata를 쓰고, 여기선 공통 OG만 둡니다.
+	openGraph: {
+		siteName: SITE_NAME,
+		locale: 'ko_KR',
+		type: 'website'
+	}
 }
 
 function RootLayout({ children }: PropsWithChildren) {

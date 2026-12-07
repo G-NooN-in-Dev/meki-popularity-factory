@@ -5,9 +5,10 @@ import RecruitmentTodayAdminPanel from '@/features/admin/recruitment-today-admin
 import LiveRefresh from '@/features/recruitment/live-refresh'
 import { requireAdminAuth } from '@/libs/admin-auth.server'
 import { loadAdminRecruitmentPage } from '@/libs/admin-recruitment.loader'
+import { PAGE_META } from '@/libs/page-meta-constants'
 
 export const metadata: Metadata = {
-	title: '모집공고 관리',
+	...PAGE_META.adminRecruitment,
 	robots: {
 		index: false,
 		follow: false

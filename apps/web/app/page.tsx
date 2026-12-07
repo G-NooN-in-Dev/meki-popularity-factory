@@ -1,10 +1,18 @@
 import { Button } from '@shared/ui/button'
 import { Separator } from '@shared/ui/separator'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import PageShell from '@/components/page-shell'
 import HomeNotice from '@/features/home/home-notice'
 import { loadHomePage } from '@/libs/home.loader'
+import { PAGE_META } from '@/libs/page-meta-constants'
+
+// 루트 title.template이 붙지 않도록 absolute로 기본 사이트 제목을 유지합니다.
+export const metadata: Metadata = {
+	title: { absolute: PAGE_META.home.title },
+	description: PAGE_META.home.description
+}
 
 async function HomePage() {
 	const { notice } = await loadHomePage()

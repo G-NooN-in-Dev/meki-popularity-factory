@@ -4,9 +4,10 @@ import EmployeeCreateDialog from '@/features/admin/employee-create-dialog'
 import EmployeeStatusTabs from '@/features/admin/employee-status-tabs'
 import { requireAdminAuth } from '@/libs/admin-auth.server'
 import { loadAdminEmployeesPage } from '@/libs/admin-employees.loader'
+import { PAGE_META } from '@/libs/page-meta-constants'
 
 export const metadata: Metadata = {
-	title: '사원 관리',
+	...PAGE_META.adminEmployees,
 	robots: {
 		index: false,
 		follow: false

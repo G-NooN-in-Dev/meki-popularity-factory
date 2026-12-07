@@ -6,9 +6,10 @@ import LiveRefresh from '@/features/recruitment/live-refresh'
 import RecruitmentStatusPanel from '@/features/recruitment/recruitment-status-panel'
 import { isAdminAuthenticated } from '@/libs/admin-auth.server'
 import { loadAdminDashboardPage } from '@/libs/admin-dashboard.loader'
+import { PAGE_META } from '@/libs/page-meta-constants'
 
 export const metadata: Metadata = {
-	title: '관리자',
+	...PAGE_META.admin,
 	robots: {
 		index: false,
 		follow: false

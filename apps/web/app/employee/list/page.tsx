@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 
 import EmployeeList from '@/features/admin/employee-list'
 import { loadEmployeeListPage } from '@/libs/employee-list.loader'
+import { PAGE_META } from '@/libs/page-meta-constants'
 
 export const metadata: Metadata = {
-	title: '사원 목록',
+	...PAGE_META.employeeList,
 	robots: {
 		index: false,
 		follow: false

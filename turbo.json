@@ -1,7 +1,7 @@
 {
 	"$schema": "https://turborepo.dev/schema.json",
 	"ui": "tui",
-	"globalEnv": ["DATABASE_URL", "DATABASE_URL_UNPOOLED"],
+	"globalEnv": ["DATABASE_URL", "DATABASE_URL_UNPOOLED", "NEXT_PUBLIC_SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL"],
 	"tasks": {
 		"build": {
 			"dependsOn": ["^build"],
