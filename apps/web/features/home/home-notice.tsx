@@ -41,7 +41,7 @@ function HomeNotice({ body }: HomeNoticeProps) {
 	const isCollapsed = showToggle && !expanded
 
 	return (
-		<section aria-label="공지" className="flex w-full max-w-md flex-col items-center gap-3 text-center">
+		<section aria-label="공지" className="flex w-full max-w-lg flex-col items-center gap-3 text-center">
 			<div className="relative w-full">
 				<div
 					ref={contentRef}
@@ -60,7 +60,7 @@ function HomeNotice({ body }: HomeNoticeProps) {
 				{isCollapsed ? (
 					<div
 						aria-hidden
-						className="from-background via-background/80 pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t to-transparent [mask-image:linear-gradient(to_top,black_55%,transparent)] backdrop-blur-[1.5px]"
+						className="from-background via-background/80 pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-linear-to-t to-transparent mask-[linear-gradient(to_top,black_55%,transparent)] backdrop-blur-[1.5px]"
 					/>
 				) : null}
 			</div>
