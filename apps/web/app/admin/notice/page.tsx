@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 
+import { DESCRIPTION, TITLE } from '@/app/admin/notice/loading'
+import AdminNoticeSkeleton from '@/components/admin-notice-skeleton'
+import PageHeading from '@/components/page-heading'
 import NoticeEditForm from '@/features/admin/notice-edit-form'
 import { requireAdminAuth } from '@/libs/admin-auth.server'
 import { loadAdminNoticePage } from '@/libs/admin-notice.loader'
@@ -15,17 +19,21 @@ export const metadata: Metadata = {
 
 async function AdminNoticePage() {
 	await requireAdminAuth()
-	const { notice } = await loadAdminNoticePage()
 
 	return (
 		<main className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
-			<div className="flex flex-col gap-2">
-				<h1 className="text-2xl font-semibold tracking-tight">공지 관리</h1>
-				<p className="text-muted-foreground text-sm">작성된 공지는 메인 페이지에 표시됩니다.</p>
-			</div>
-			<NoticeEditForm initialBody={notice?.body ?? ''} />
+			<PageHeading title={TITLE} description={DESCRIPTION} />
+			<Suspense fallback={<AdminNoticeSkeleton />}>
+				<AdminNoticeContent />
+			</Suspense>
 		</main>
 	)
+}
+
+async function AdminNoticeContent() {
+	const { notice } = await loadAdminNoticePage()
+
+	return <NoticeEditForm initialBody={notice?.body ?? ''} />
 }
 
 export default AdminNoticePage

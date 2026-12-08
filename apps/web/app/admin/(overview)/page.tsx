@@ -1,5 +1,9 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 
+import AdminOverviewLoading, { DESCRIPTION, TITLE } from '@/app/admin/(overview)/loading'
+import ContentPending from '@/components/content-pending'
+import PageHeading from '@/components/page-heading'
 import PageShell from '@/components/page-shell'
 import { AdminLoginForm } from '@/features/admin/admin-login-form'
 import LiveRefresh from '@/features/recruitment/live-refresh'
@@ -16,7 +20,15 @@ export const metadata: Metadata = {
 	}
 }
 
-async function AdminPage() {
+function AdminPage() {
+	return (
+		<Suspense fallback={<AdminOverviewLoading />}>
+			<AdminPageContent />
+		</Suspense>
+	)
+}
+
+async function AdminPageContent() {
 	const authenticated = await isAdminAuthenticated()
 
 	if (!authenticated) {
@@ -34,22 +46,28 @@ async function AdminPage() {
 		)
 	}
 
+	return (
+		<main className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+			<PageHeading title={TITLE} description={DESCRIPTION} />
+			<Suspense fallback={<ContentPending />}>
+				<AdminDashboardContent />
+			</Suspense>
+		</main>
+	)
+}
+
+async function AdminDashboardContent() {
 	const { today } = await loadAdminDashboardPage()
 
 	return (
-		<main className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
+		<>
 			<LiveRefresh />
-			<div className="flex flex-col gap-2">
-				<h1 className="text-2xl font-semibold tracking-tight">오늘의 모집공고</h1>
-				<p className="text-muted-foreground text-sm">오늘의 모집공고 현황입니다.</p>
-			</div>
-
 			{today ? (
 				<RecruitmentStatusPanel detail={today} />
 			) : (
 				<p className="text-muted-foreground text-sm">오늘 생성한 모집공고가 없습니다.</p>
 			)}
-		</main>
+		</>
 	)
 }
 

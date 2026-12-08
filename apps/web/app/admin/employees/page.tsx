@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
+import { Suspense } from 'react'
 
+import AdminEmployeesSkeleton from '@/components/admin-employees-skeleton'
 import EmployeeCreateDialog from '@/features/admin/employee-create-dialog'
 import EmployeeStatusTabs from '@/features/admin/employee-status-tabs'
 import { requireAdminAuth } from '@/libs/admin-auth.server'
@@ -16,7 +18,6 @@ export const metadata: Metadata = {
 
 async function AdminEmployeesPage() {
 	await requireAdminAuth()
-	const { employees } = await loadAdminEmployeesPage()
 
 	return (
 		<main className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden">
@@ -24,9 +25,17 @@ async function AdminEmployeesPage() {
 				<h1 className="text-2xl font-semibold tracking-tight">사원 관리</h1>
 				<EmployeeCreateDialog />
 			</div>
-			<EmployeeStatusTabs employees={employees} />
+			<Suspense fallback={<AdminEmployeesSkeleton />}>
+				<AdminEmployeesContent />
+			</Suspense>
 		</main>
 	)
+}
+
+async function AdminEmployeesContent() {
+	const { employees } = await loadAdminEmployeesPage()
+
+	return <EmployeeStatusTabs employees={employees} />
 }
 
 export default AdminEmployeesPage
