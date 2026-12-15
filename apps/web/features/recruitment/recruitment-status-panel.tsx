@@ -6,12 +6,12 @@ import { type ReactNode } from 'react'
 
 import SeatLayoutView from '@/features/recruitment/seat-layout-view'
 import { formatKstDateTime } from '@/libs/kst-date'
-import type { TodayRecruitmentDetail } from '@/libs/recruitment.server'
 import { getWaitlistNumber } from '@/libs/recruitment-constants'
+import type { TodayRecruitmentDetail } from '@/libs/recruitment-types'
 
 type RecruitmentStatusPanelProps = {
 	detail: TodayRecruitmentDetail
-	/** 주어지면 자리·예비를 클릭해 선택할 수 있다 (사원 취소용) */
+	/** 주어지면 자리·예비를 클릭해 선택할 수 있다 */
 	onSelectEmployee?: (employeeId: number) => void
 	selectedEmployeeId?: number | null
 	selectDisabled?: boolean
@@ -38,7 +38,7 @@ function InfoField({ label, value, className, muted = false }: InfoFieldProps) {
 	)
 }
 
-/** 공고 현황(메타·자리배치·예비). 선택 props가 있으면 사원 취소용으로 동작 */
+/** 공고 현황(메타·자리배치·예비). 선택 props가 있으면 클릭 선택 가능 */
 function RecruitmentStatusPanel({
 	detail,
 	onSelectEmployee,

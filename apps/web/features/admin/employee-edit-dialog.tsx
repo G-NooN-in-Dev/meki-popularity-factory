@@ -20,14 +20,14 @@ import { useState, useTransition } from 'react'
 
 import { updateEmployeeAction, type UpdateEmployeeState } from '@/app/admin/employees/actions'
 import {
-	EMPLOYEE_STAR_MAX,
-	EMPLOYEE_STAR_MIN,
+	EMPLOYEE_STAR_OPTIONS,
 	EMPLOYEE_STATUS_LABELS,
 	EMPLOYEE_STATUSES,
 	type EmployeeStatus,
+	formatStarLabel,
 	isEmployeeStatusWithReason
 } from '@/libs/employee-constants'
-import type { Employee } from '@/libs/employees.server'
+import type { Employee } from '@/libs/employees'
 
 const initialState = {
 	error: null,
@@ -35,15 +35,6 @@ const initialState = {
 	message: null,
 	ok: false
 } satisfies UpdateEmployeeState
-
-const starOptions = Array.from(
-	{ length: EMPLOYEE_STAR_MAX - EMPLOYEE_STAR_MIN + 1 },
-	(_, index) => EMPLOYEE_STAR_MIN + index
-)
-
-function formatStarLabel(star: number) {
-	return star === 0 ? '없음' : '⭐'.repeat(star)
-}
 
 type EmployeeEditFormProps = {
 	employee: Employee
@@ -124,7 +115,7 @@ function EmployeeEditForm({ employee, onSuccess }: EmployeeEditFormProps) {
 						aria-labelledby={`employee-edit-star-label-${employeeId}`}
 						className="flex flex-wrap gap-1.5"
 					>
-						{starOptions.map((option) => (
+						{EMPLOYEE_STAR_OPTIONS.map((option) => (
 							<Button
 								key={option}
 								type="button"

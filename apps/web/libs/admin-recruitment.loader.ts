@@ -1,5 +1,7 @@
-import { type Employee, getEmployees } from '@/libs/employees.server'
-import { getTodayRecruitmentDetail, type TodayRecruitmentDetail } from '@/libs/recruitment.server'
+import type { Employee } from '@/libs/employees'
+import { getEmployees } from '@/libs/employees.server'
+import { getTodayRecruitmentDetail } from '@/libs/recruitment.server'
+import type { TodayRecruitmentDetail } from '@/libs/recruitment-types'
 
 type AdminRecruitmentPageData = {
 	activeEmployees: Employee[]

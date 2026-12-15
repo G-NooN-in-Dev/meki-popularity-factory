@@ -12,9 +12,9 @@ import {
 } from '@shared/ui/alert-dialog'
 import { Button } from '@shared/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@shared/ui/dialog'
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@shared/ui/drawer'
 import { Input } from '@shared/ui/input'
 import { Label } from '@shared/ui/label'
-import { Separator } from '@shared/ui/separator'
 import { toast } from '@shared/ui/sonner'
 import { Spinner } from '@shared/ui/spinner'
 import { type FormEvent, useEffect, useMemo, useState, useTransition } from 'react'
@@ -27,12 +27,18 @@ import {
 	withdrawRecruitmentAction,
 	type WithdrawRecruitmentState
 } from '@/app/employee/actions'
+import { ApplyFormFields, type ApplyFormFieldsProps } from '@/features/employee/apply-form-fields'
+import {
+	getApplyCtaLabel,
+	getApplyStatusClassName,
+	getApplyStatusMessage
+} from '@/features/employee/apply-status-message'
 import RecruitmentStatusPanel from '@/features/recruitment/recruitment-status-panel'
-import { CANCEL_PASSWORD_MAX, CANCEL_PASSWORD_MIN } from '@/libs/cancel-password'
-import type { Employee } from '@/libs/employees.server'
+import { CANCEL_PASSWORD_MAX, getCancelPasswordError } from '@/libs/cancel-password'
+import type { Employee } from '@/libs/employees'
 import { formatKstDateTime, toDate } from '@/libs/kst-date'
-import type { TodayRecruitmentDetail } from '@/libs/recruitment.server'
 import { RECRUITMENT_MEMBER_ROLE_LABELS } from '@/libs/recruitment-constants'
+import type { TodayRecruitmentDetail } from '@/libs/recruitment-types'
 
 const applyInitialState = {
 	error: null,
@@ -74,7 +80,6 @@ const CENTER_DIALOG_POSITION = { top: '50%', left: '50%' } satisfies DialogPosit
  */
 function pickRandomDialogPosition(): DialogPosition {
 	const pad = 16
-	// AlertDialogContent 높이 대략치 (제목·설명·버튼)
 	const estimatedHeight = 240
 
 	const viewport = window.visualViewport
@@ -95,7 +100,7 @@ function pickRandomDialogPosition(): DialogPosition {
 	}
 }
 
-/** 사원 — 금일 모집공고 + 신청 / 자리·예비 선택 취소 */
+/** 사원 — 금일 모집 현황 + 신청 / 자리·예비 선택 취소 */
 function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitmentPanelProps) {
 	const [applyState, setApplyState] = useState<ApplyRecruitmentState>(applyInitialState)
 	const [withdrawState, setWithdrawState] = useState<WithdrawRecruitmentState>(withdrawInitialState)
@@ -109,22 +114,22 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 	const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null)
 	const [passwordDialogOpen, setPasswordDialogOpen] = useState(false)
 	const [withdrawPassword, setWithdrawPassword] = useState('')
-	/** 비밀번호 Dialog 검증 통과 후 AlertDialog·취소 API에 재사용 */
+	/** 비밀번호 검증 통과 후 취소 API에 재사용 */
 	const [verifiedPassword, setVerifiedPassword] = useState('')
 	const [applyConfirmOpen, setApplyConfirmOpen] = useState(false)
 	const [withdrawConfirmOpen, setWithdrawConfirmOpen] = useState(false)
 	const [applyDialogPosition, setApplyDialogPosition] = useState<DialogPosition>(CENTER_DIALOG_POSITION)
+	const [applyDrawerOpen, setApplyDrawerOpen] = useState(false)
+	const [applyDrawerContainer, setApplyDrawerContainer] = useState<HTMLDivElement | null>(null)
 	const [nowMs, setNowMs] = useState(() => new Date(nowIso).getTime())
 
 	const takenIds = useMemo(() => new Set(today?.members.map((member) => member.employeeId) ?? []), [today])
-
 	const eligibleEmployees = activeEmployees.filter((employee) => !takenIds.has(employee.id))
 
 	const opensAtMs = today ? toDate(today.recruitment.opensAt).getTime() : 0
 	const isOpen = Boolean(today && nowMs >= opensAtMs)
 	const isFull = Boolean(today && today.openSlots <= 0)
-	const hasCancelPassword = cancelPassword.length >= CANCEL_PASSWORD_MIN && cancelPassword.length <= CANCEL_PASSWORD_MAX
-	const canApply = Boolean(today && isOpen && employeeId && hasCancelPassword)
+	const canApply = Boolean(today && isOpen && employeeId && getCancelPasswordError(cancelPassword) === null)
 	const canSubmitWithdrawPassword = withdrawPassword.length > 0
 	const pending = applyPending || withdrawPending || verifyPending
 
@@ -132,7 +137,6 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 	const selectedIsFixed = selectedMember?.role === 'fixed'
 	const selectedCanWithdraw = selectedMember?.role === 'applied' || selectedMember?.role === 'waitlisted'
 
-	/** 신청 폼 제출 → 확인 다이얼로그만 연다 */
 	function handleApplySubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
 
@@ -144,7 +148,6 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		setApplyConfirmOpen(true)
 	}
 
-	/** 다이얼로그 확인 후 실제 신청 */
 	function handleApply() {
 		if (!today) {
 			return
@@ -164,6 +167,7 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 				toast.success(result.message)
 				setEmployeeId('')
 				setCancelPassword('')
+				setApplyDrawerOpen(false)
 				setApplyState(result)
 				return
 			}
@@ -200,7 +204,6 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		setVerifyPasswordState(verifyPasswordInitialState)
 	}
 
-	/** 비밀번호 Dialog 제출 → 서버 검증 후 확인 AlertDialog */
 	function handleVerifyPasswordSubmit(event: FormEvent<HTMLFormElement>) {
 		event.preventDefault()
 
@@ -233,7 +236,6 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		})
 	}
 
-	/** 확인 AlertDialog 후 실제 취소 */
 	function handleWithdraw() {
 		if (!today || !selectedMember || !verifiedPassword) {
 			return
@@ -265,7 +267,7 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		})
 	}
 
-	// 모집 오픈 시각 판정용 현재 시각 갱신 (서버 데이터 갱신은 LiveRefresh가 담당)
+	// 모집 오픈 시각 판정용. 서버 데이터 갱신은 LiveRefresh가 담당
 	useEffect(() => {
 		const tick = window.setInterval(() => {
 			setNowMs(Date.now())
@@ -276,7 +278,7 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		}
 	}, [])
 
-	// 실시간 갱신으로 멤버가 사라지면 선택·다이얼로그를 렌더 단계에서 정리
+	// 실시간 갱신으로 멤버가 사라지면 선택·다이얼로그 정리
 	if (
 		selectedEmployeeId !== null &&
 		(!today || !today.members.some((member) => member.employeeId === selectedEmployeeId))
@@ -294,6 +296,15 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 
 	const opensLabel = formatKstDateTime(today.recruitment.opensAt)
 	const applyTarget = activeEmployees.find((employee) => String(employee.id) === employeeId) ?? null
+	const statusMessage = getApplyStatusMessage({
+		isOpen,
+		isFull,
+		opensLabel,
+		openSlots: today.openSlots,
+		waitlistedCount: today.waitlistedCount
+	})
+	const statusClassName = getApplyStatusClassName(isOpen, isFull)
+	const ctaLabel = getApplyCtaLabel({ isOpen, isFull, opensLabel })
 
 	const selectionActions = selectedMember ? (
 		selectedIsFixed ? (
@@ -316,82 +327,73 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		<span className="text-muted-foreground">취소를 원하면 자리 배치도나 예비 명단에서 닉네임을 선택해 주세요.</span>
 	)
 
+	const applyFormProps = {
+		recruitmentId: today.recruitment.id,
+		eligibleEmployees,
+		employeeId,
+		cancelPassword,
+		applyState,
+		isOpen,
+		isFull,
+		opensLabel,
+		canApply,
+		pending,
+		applyPending,
+		onEmployeeIdChange: setEmployeeId,
+		onCancelPasswordChange: setCancelPassword,
+		onSubmit: handleApplySubmit
+	} satisfies Omit<ApplyFormFieldsProps, 'idPrefix' | 'statusHint' | 'selectPortalContainer'>
+
 	return (
-		<div className="flex flex-col gap-10">
-			<section className="flex w-full flex-col gap-4">
-				<h2 className="text-lg font-semibold tracking-tight">신청</h2>
+		<>
+			{/* md 미만: 상단 CTA → Drawer */}
+			<div className="mb-6 flex flex-col gap-3 md:hidden">
+				<p className={statusClassName}>{statusMessage}</p>
+				<Button type="button" disabled={!isOpen || pending} onClick={() => setApplyDrawerOpen(true)}>
+					{ctaLabel}
+				</Button>
+			</div>
 
-				{!isOpen ? (
-					<p className="text-muted-foreground text-sm">아직 오픈되지 않았습니다. (오픈 시간 : {opensLabel})</p>
-				) : isFull ? (
-					<p className="text-destructive text-sm font-semibold">
-						정원이 마감되었습니다. 신청 시 예비번호가 부여됩니다. (예비 {today.waitlistedCount}명)
-					</p>
-				) : (
-					<p className="text-muted-foreground text-sm">
-						지금 바로 신청하세요!! (남은 자리 <span className="text-foreground font-semibold">{today.openSlots}</span>{' '}
-						명)
-					</p>
-				)}
+			{/* md+: 현황 | 신청. 모바일은 현황만 */}
+			<div className="flex flex-col gap-10 md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-8">
+				<RecruitmentStatusPanel
+					detail={today}
+					onSelectEmployee={handleSelectEmployee}
+					selectedEmployeeId={selectedEmployeeId}
+					selectDisabled={pending}
+					selectionActions={selectionActions}
+				/>
 
-				<form onSubmit={handleApplySubmit} className="flex flex-col gap-4">
-					<input type="hidden" name="recruitmentId" value={today.recruitment.id} />
+				<section className="hidden w-full flex-col gap-4 md:sticky md:top-4 md:flex">
+					<h2 className="text-lg font-semibold tracking-tight">신청</h2>
+					<ApplyFormFields
+						idPrefix="desktop"
+						statusHint={<p className={statusClassName}>{statusMessage}</p>}
+						{...applyFormProps}
+					/>
+				</section>
+			</div>
 
-					<div className="flex flex-col gap-2">
-						<Label htmlFor="apply-employee">사원 선택</Label>
-						<select
-							id="apply-employee"
-							name="employeeId"
-							value={employeeId}
-							disabled={pending || eligibleEmployees.length === 0}
-							onChange={(event) => setEmployeeId(event.target.value)}
-							aria-invalid={applyState.field === 'employeeId' ? true : undefined}
-							className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50"
-						>
-							<option value="">사원을 선택해 주세요</option>
-							{eligibleEmployees.map((employee) => (
-								<option key={employee.id} value={employee.id}>
-									{employee.name}
-								</option>
-							))}
-						</select>
+			<Drawer
+				open={applyDrawerOpen}
+				onOpenChange={(open) => {
+					if (!open && applyPending) {
+						return
+					}
+
+					setApplyDrawerOpen(open)
+				}}
+			>
+				<DrawerContent ref={setApplyDrawerContainer}>
+					<DrawerHeader className="text-left">
+						<DrawerTitle>신청</DrawerTitle>
+						<DrawerDescription>{statusMessage}</DrawerDescription>
+					</DrawerHeader>
+					<div className="overflow-y-auto overscroll-contain px-4 pb-6" data-vaul-no-drag="">
+						<ApplyFormFields idPrefix="mobile" selectPortalContainer={applyDrawerContainer} {...applyFormProps} />
 					</div>
-
-					<div className="flex flex-col gap-2">
-						<Label htmlFor="apply-cancel-password">취소 비밀번호</Label>
-						<Input
-							id="apply-cancel-password"
-							name="cancelPassword"
-							type="password"
-							autoComplete="new-password"
-							value={cancelPassword}
-							maxLength={CANCEL_PASSWORD_MAX}
-							disabled={pending}
-							onChange={(event) => setCancelPassword(event.target.value)}
-							aria-invalid={applyState.field === 'cancelPassword' ? true : undefined}
-							placeholder={`${CANCEL_PASSWORD_MIN}~${CANCEL_PASSWORD_MAX}자`}
-						/>
-						<p className="text-muted-foreground text-xs">
-							신청 후 취소할 때 사용합니다. 다른 사람에게 알려주지 마세요.
-						</p>
-					</div>
-
-					<Button type="submit" disabled={!canApply || pending}>
-						{applyPending ? (
-							<>
-								신청 중
-								<Spinner />
-							</>
-						) : !isOpen ? (
-							`오픈 대기 (${opensLabel})`
-						) : isFull ? (
-							'예비 신청하기'
-						) : (
-							'신청하기'
-						)}
-					</Button>
-				</form>
-			</section>
+				</DrawerContent>
+			</Drawer>
 
 			<AlertDialog
 				open={applyConfirmOpen}
@@ -512,17 +514,7 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
-
-			<Separator />
-
-			<RecruitmentStatusPanel
-				detail={today}
-				onSelectEmployee={handleSelectEmployee}
-				selectedEmployeeId={selectedEmployeeId}
-				selectDisabled={pending}
-				selectionActions={selectionActions}
-			/>
-		</div>
+		</>
 	)
 }
 

@@ -3,9 +3,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/ui/tabs'
 import { cn } from '@shared/ui/utils'
 
-import EmployeeList from '@/features/admin/employee-list'
+import EmployeeList from '@/features/employee/employee-list'
 import { type EmployeeStatus, isEmployeeStatusWithReason } from '@/libs/employee-constants'
-import type { Employee } from '@/libs/employees.server'
+import type { Employee } from '@/libs/employees'
 
 type EmployeeStatusTabsProps = {
 	employees: Employee[]

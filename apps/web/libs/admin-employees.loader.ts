@@ -1,4 +1,5 @@
-import { type Employee, getEmployees } from '@/libs/employees.server'
+import type { Employee } from '@/libs/employees'
+import { getEmployees } from '@/libs/employees.server'
 
 type AdminEmployeesPageData = {
 	employees: Employee[]

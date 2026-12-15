@@ -9,7 +9,7 @@ import { type ReactNode, useState } from 'react'
 
 import EmployeeEditDialog from '@/features/admin/employee-edit-dialog'
 import { EMPLOYEE_STAR_THRESHOLDS } from '@/libs/employee-constants'
-import type { Employee } from '@/libs/employees.server'
+import type { Employee } from '@/libs/employees'
 
 type EmployeeListProps = {
 	employees: Employee[]
@@ -28,7 +28,7 @@ type SortState = {
 	direction: SortDirection
 }
 
-/** ★ 티어: star 개수만큼 ⭐ 로 표시 (0~5) */
+/** ★ 티어: star 개수만큼 ⭐ 로 표시 (0~4) */
 function StarTier({ star }: { star: number }) {
 	if (star <= 0) {
 		return <span className="text-muted-foreground">—</span>

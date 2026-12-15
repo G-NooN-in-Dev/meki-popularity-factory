@@ -127,9 +127,7 @@ export {
 	formatKstDate,
 	formatKstDateTime,
 	getKstDayRange,
-	getKstYmd,
 	parseKstDateTimeLocal,
 	toDate,
 	toKstDateTimeLocalValue
 }
-export type { KstDayRange }

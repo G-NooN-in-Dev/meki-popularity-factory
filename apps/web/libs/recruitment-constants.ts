@@ -15,9 +15,7 @@ const RECRUITMENT_CENTER_LABEL = '어블룸'
 const RECRUITMENT_DESCRIPTION_MAX = 2000
 
 /** 모집 멤버 역할 (스키마 `recruitment_member_role` 과 동일). DB 값은 fixed 유지 */
-const RECRUITMENT_MEMBER_ROLES = ['fixed', 'applied', 'waitlisted'] as const
-
-type RecruitmentMemberRole = (typeof RECRUITMENT_MEMBER_ROLES)[number]
+type RecruitmentMemberRole = 'fixed' | 'applied' | 'waitlisted'
 
 const RECRUITMENT_MEMBER_ROLE_LABELS = {
 	fixed: '우대',
@@ -57,7 +55,6 @@ export {
 	RECRUITMENT_CAPACITY_OPTIONS,
 	RECRUITMENT_CENTER_LABEL,
 	RECRUITMENT_DESCRIPTION_MAX,
-	RECRUITMENT_MEMBER_ROLE_LABELS,
-	RECRUITMENT_MEMBER_ROLES
+	RECRUITMENT_MEMBER_ROLE_LABELS
 }
-export type { RecruitmentCapacityOption, RecruitmentMemberRole }
+export type { RecruitmentMemberRole }

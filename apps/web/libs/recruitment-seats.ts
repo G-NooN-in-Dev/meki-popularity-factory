@@ -66,5 +66,5 @@ function buildSeatLayout(occupants: SeatOccupant[], capacity = RECRUITMENT_CAPAC
 	}
 }
 
-export { buildSeatLayout, getSeatPosition }
-export type { SeatLayout, SeatOccupant, SeatPosition, SeatSide, SeatSlot }
+export { buildSeatLayout }
+export type { SeatLayout, SeatOccupant, SeatSlot }

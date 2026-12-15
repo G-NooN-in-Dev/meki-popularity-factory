@@ -3,8 +3,7 @@ import { asc, eq } from 'drizzle-orm'
 import { getDb } from '@/libs/db.server'
 import { employees } from '@/libs/db/schema'
 import type { EmployeeStatus } from '@/libs/employee-constants'
-
-type Employee = typeof employees.$inferSelect
+import type { Employee } from '@/libs/employees'
 
 type CreateEmployeeInput = {
 	name: string
@@ -82,4 +81,3 @@ async function updateEmployee(input: UpdateEmployeeInput): Promise<UpdateEmploye
 }
 
 export { createEmployee, getEmployees, updateEmployee }
-export type { CreateEmployeeInput, Employee, UpdateEmployeeInput, UpdateEmployeeResult }

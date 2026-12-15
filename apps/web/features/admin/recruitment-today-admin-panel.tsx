@@ -17,8 +17,8 @@ import { useState, useTransition } from 'react'
 
 import { adminWithdrawRecruitmentAction, type AdminWithdrawState } from '@/app/admin/recruitment/actions'
 import SeatLayoutView from '@/features/recruitment/seat-layout-view'
-import type { TodayRecruitmentDetail } from '@/libs/recruitment.server'
 import { getWaitlistNumber, RECRUITMENT_MEMBER_ROLE_LABELS } from '@/libs/recruitment-constants'
+import type { TodayRecruitmentDetail } from '@/libs/recruitment-types'
 
 const initialState = {
 	error: null,

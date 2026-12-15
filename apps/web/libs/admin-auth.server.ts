@@ -59,4 +59,4 @@ async function requireAdminAuth() {
 	}
 }
 
-export { ADMIN_SESSION_COOKIE, createAdminSession, isAdminAuthenticated, isValidAdminPassword, requireAdminAuth }
+export { createAdminSession, isAdminAuthenticated, isValidAdminPassword, requireAdminAuth }

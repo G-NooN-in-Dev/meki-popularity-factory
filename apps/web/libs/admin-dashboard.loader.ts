@@ -1,4 +1,5 @@
-import { getTodayRecruitmentDetail, type TodayRecruitmentDetail } from '@/libs/recruitment.server'
+import { getTodayRecruitmentDetail } from '@/libs/recruitment.server'
+import type { TodayRecruitmentDetail } from '@/libs/recruitment-types'
 
 type AdminDashboardPageData = {
 	today: TodayRecruitmentDetail | null

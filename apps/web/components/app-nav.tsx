@@ -4,10 +4,16 @@ import { cn } from '@shared/ui/utils'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-const EMPLOYEE_NAV_ITEMS = [
-	{ href: '/employee', label: '오늘의 모집공고', exact: true },
-	{ href: '/employee/list', label: '사원 목록', exact: false }
-] as const
+type AppNavItem = {
+	href: string
+	label: string
+	exact?: boolean
+}
+
+type AppNavProps = {
+	ariaLabel: string
+	items: readonly AppNavItem[]
+}
 
 function isActivePath(pathname: string, href: string, exact?: boolean) {
 	if (exact) {
@@ -17,13 +23,13 @@ function isActivePath(pathname: string, href: string, exact?: boolean) {
 	return pathname === href || pathname.startsWith(`${href}/`)
 }
 
-function EmployeeNav() {
+function AppNav({ ariaLabel, items }: AppNavProps) {
 	const pathname = usePathname()
 
 	return (
-		<nav aria-label="사원 메뉴" className="border-border border-b">
+		<nav aria-label={ariaLabel} className="border-border border-b">
 			<ul className="max-w-content container mx-auto flex w-full min-w-0 gap-1 overflow-x-auto px-4 md:px-6">
-				{EMPLOYEE_NAV_ITEMS.map((item) => {
+				{items.map((item) => {
 					const { href, label, exact } = item
 					const active = isActivePath(pathname, href, exact)
 
@@ -49,4 +55,5 @@ function EmployeeNav() {
 	)
 }
 
-export { EmployeeNav }
+export { AppNav }
+export type { AppNavItem, AppNavProps }

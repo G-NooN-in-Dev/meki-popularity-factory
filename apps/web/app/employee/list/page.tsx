@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
 import ContentPending from '@/components/content-pending'
-import EmployeeList from '@/features/admin/employee-list'
+import EmployeeList from '@/features/employee/employee-list'
 import { loadEmployeeListPage } from '@/libs/employee-list.loader'
 import { PAGE_META } from '@/libs/page-meta-constants'
 

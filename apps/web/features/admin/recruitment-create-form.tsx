@@ -37,14 +37,14 @@ import {
 	deleteRecruitmentAction,
 	updateRecruitmentAction
 } from '@/app/admin/recruitment/actions'
-import type { Employee } from '@/libs/employees.server'
+import type { Employee } from '@/libs/employees'
 import { buildKstDateTimeLocalFromTime, formatKstDate, toKstDateTimeLocalValue } from '@/libs/kst-date'
-import type { TodayRecruitmentDetail } from '@/libs/recruitment.server'
 import {
 	RECRUITMENT_CAPACITY,
 	RECRUITMENT_CAPACITY_OPTIONS,
 	RECRUITMENT_DESCRIPTION_MAX
 } from '@/libs/recruitment-constants'
+import type { TodayRecruitmentDetail } from '@/libs/recruitment-types'
 
 const initialState = {
 	error: null,
@@ -171,7 +171,6 @@ function RecruitmentCreateForm({ activeEmployees, today = null }: RecruitmentCre
 	const atCapacity = preferredMembers.length >= capacityValue
 	const canSubmit = startsAt.length > 0 && opensAt.length > 0 && preferredMembers.length <= capacityValue
 
-	/** 모집공고 생성·수정 */
 	function handleSubmit(formData: FormData) {
 		const startsAtValue = buildKstDateTimeLocalFromTime(startsAt)
 		const opensAtValue = buildKstDateTimeLocalFromTime(opensAt)
@@ -203,7 +202,6 @@ function RecruitmentCreateForm({ activeEmployees, today = null }: RecruitmentCre
 		})
 	}
 
-	/** 모집공고 삭제 */
 	function handleDelete() {
 		if (recruitmentId === null) {
 			return

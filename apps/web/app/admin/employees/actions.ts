@@ -63,7 +63,6 @@ function buildUpdateSuccessMessage(name: string, previousStatus: EmployeeStatus,
 	return `'${name}' 님의 상태가 복직으로 변경되었습니다.`
 }
 
-/** 사원 등록 */
 async function createEmployeeAction(_prevState: CreateEmployeeState, formData: FormData): Promise<CreateEmployeeState> {
 	const authenticated = await isAdminAuthenticated()
 
@@ -131,7 +130,6 @@ async function createEmployeeAction(_prevState: CreateEmployeeState, formData: F
 	return { error: null, field: null, ok: true }
 }
 
-/** 사원 수정 */
 async function updateEmployeeAction(_prevState: UpdateEmployeeState, formData: FormData): Promise<UpdateEmployeeState> {
 	const authenticated = await isAdminAuthenticated()
 

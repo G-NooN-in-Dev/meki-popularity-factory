@@ -30,15 +30,27 @@ function isEmployeeStatusWithReason(status: EmployeeStatus): boolean {
 	return status === 'absent' || status === 'retired'
 }
 
+const EMPLOYEE_STAR_OPTIONS = Array.from(
+	{ length: EMPLOYEE_STAR_MAX - EMPLOYEE_STAR_MIN + 1 },
+	(_, index) => EMPLOYEE_STAR_MIN + index
+)
+
+/** 셀렉트용 ★ 라벨 (0 = 없음) */
+function formatStarLabel(star: number) {
+	return star === 0 ? '없음' : '⭐'.repeat(star)
+}
+
 export {
 	EMPLOYEE_NAME_MAX,
 	EMPLOYEE_NOTE_MAX,
 	EMPLOYEE_STAR_MAX,
 	EMPLOYEE_STAR_MIN,
+	EMPLOYEE_STAR_OPTIONS,
 	EMPLOYEE_STAR_THRESHOLDS,
 	EMPLOYEE_STATUS_LABELS,
 	EMPLOYEE_STATUS_REASON_MAX,
 	EMPLOYEE_STATUSES,
+	formatStarLabel,
 	isEmployeeStatusWithReason
 }
 export type { EmployeeStatus }

@@ -9,8 +9,7 @@ import {
 	createRecruitment,
 	deleteRecruitment,
 	isRecruitmentError,
-	updateRecruitment,
-	updateRecruitmentCapacity
+	updateRecruitment
 } from '@/libs/recruitment.server'
 import {
 	isValidRecruitmentCapacity,
@@ -25,15 +24,6 @@ type CreateRecruitmentField = 'startsAt' | 'opensAt' | 'capacity' | 'preferredMe
 type CreateRecruitmentState = {
 	error: string | null
 	field: CreateRecruitmentField | null
-	ok: boolean
-	message: string | null
-}
-
-type UpdateCapacityField = 'capacity'
-
-type UpdateCapacityState = {
-	error: string | null
-	field: UpdateCapacityField | null
 	ok: boolean
 	message: string | null
 }
@@ -301,64 +291,6 @@ async function deleteRecruitmentAction(
 	}
 }
 
-/** 금일 공고 모집인원 변경 */
-async function updateRecruitmentCapacityAction(
-	_prevState: UpdateCapacityState,
-	formData: FormData
-): Promise<UpdateCapacityState> {
-	const authenticated = await isAdminAuthenticated()
-
-	if (!authenticated) {
-		return { error: '로그인이 필요합니다.', field: null, message: null, ok: false }
-	}
-
-	const recruitmentIdRaw = formData.get('recruitmentId')
-	const capacity = parseCapacity(formData.get('capacity'))
-
-	if (typeof recruitmentIdRaw !== 'string' || recruitmentIdRaw.length === 0) {
-		return { error: '모집공고를 찾을 수 없습니다.', field: null, message: null, ok: false }
-	}
-
-	const recruitmentId = Number(recruitmentIdRaw)
-
-	if (!Number.isInteger(recruitmentId) || recruitmentId <= 0) {
-		return { error: '모집공고를 찾을 수 없습니다.', field: null, message: null, ok: false }
-	}
-
-	if (capacity === null) {
-		return {
-			error: `모집인원은 ${capacityRangeLabel}이어야 합니다.`,
-			field: 'capacity',
-			message: null,
-			ok: false
-		}
-	}
-
-	try {
-		await updateRecruitmentCapacity({ recruitmentId, capacity })
-	} catch (error) {
-		if (isRecruitmentError(error)) {
-			return { error: error.message, field: 'capacity', message: null, ok: false }
-		}
-
-		return {
-			error: '모집인원 변경에 실패했습니다. 잠시 후 다시 시도해 주세요.',
-			field: null,
-			message: null,
-			ok: false
-		}
-	}
-
-	revalidateRecruitmentPaths()
-
-	return {
-		error: null,
-		field: null,
-		message: `모집인원이 ${capacity}명으로 변경되었습니다.`,
-		ok: true
-	}
-}
-
 /** 관리자 — 특정 인원 강제 취소 */
 async function adminWithdrawRecruitmentAction(
 	_prevState: AdminWithdrawState,
@@ -428,18 +360,5 @@ async function adminWithdrawRecruitmentAction(
 	}
 }
 
-export {
-	adminWithdrawRecruitmentAction,
-	createRecruitmentAction,
-	deleteRecruitmentAction,
-	updateRecruitmentAction,
-	updateRecruitmentCapacityAction
-}
-export type {
-	AdminWithdrawField,
-	AdminWithdrawState,
-	CreateRecruitmentField,
-	CreateRecruitmentState,
-	UpdateCapacityField,
-	UpdateCapacityState
-}
+export { adminWithdrawRecruitmentAction, createRecruitmentAction, deleteRecruitmentAction, updateRecruitmentAction }
+export type { AdminWithdrawField, AdminWithdrawState, CreateRecruitmentField, CreateRecruitmentState }

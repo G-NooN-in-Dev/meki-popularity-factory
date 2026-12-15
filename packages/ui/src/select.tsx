@@ -54,12 +54,17 @@ function SelectContent({
 	align = 'center',
 	alignOffset = 0,
 	alignItemWithTrigger = true,
+	/** Drawer 등에 넣을 때 포털 컨테이너 (미지정 시 document.body) */
+	container,
+	onPointerDown,
+	onTouchMove,
 	...props
 }: SelectPrimitive.Popup.Props &
-	Pick<SelectPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'>) {
+	Pick<SelectPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'> &
+	Pick<SelectPrimitive.Portal.Props, 'container'>) {
 	return (
-		<SelectPrimitive.Portal>
-			{/* z-toast: Dialog(z-modal) 안에서도 옵션 목록이 위로 떠야 함 */}
+		<SelectPrimitive.Portal container={container}>
+			{/* z-toast: Dialog(z-modal) 위에서도 옵션이 보이도록 */}
 			<SelectPrimitive.Positioner
 				side={side}
 				sideOffset={sideOffset}
@@ -71,10 +76,19 @@ function SelectContent({
 				<SelectPrimitive.Popup
 					data-slot="select-content"
 					data-align-trigger={alignItemWithTrigger}
+					data-vaul-no-drag=""
 					className={cn(
-						'bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 z-toast relative isolate max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md shadow-md ring-1 duration-100 data-[align-trigger=true]:animate-none',
+						'bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 z-toast relative isolate max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-md shadow-md ring-1 duration-100 data-[align-trigger=true]:animate-none',
 						className
 					)}
+					onPointerDown={(event) => {
+						event.stopPropagation()
+						onPointerDown?.(event)
+					}}
+					onTouchMove={(event) => {
+						event.stopPropagation()
+						onTouchMove?.(event)
+					}}
 					{...props}
 				>
 					<SelectScrollUpButton />

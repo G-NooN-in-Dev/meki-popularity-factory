@@ -5,7 +5,7 @@ import type { SeatLayout, SeatSlot } from '@/libs/recruitment-seats'
 type SeatLayoutViewProps = {
 	layout: SeatLayout
 	className?: string
-	/** 주어지면 배정된 좌석을 클릭해 선택할 수 있다 (관리자 취소용) */
+	/** 주어지면 배정된 좌석을 클릭해 선택할 수 있다 (취소·선택 UX) */
 	onSelectEmployee?: (employeeId: number) => void
 	selectedEmployeeId?: number | null
 	selectDisabled?: boolean
@@ -61,7 +61,7 @@ function SeatCell({ label, occupant, onSelectEmployee, selected = false, selectD
 	return <div className={baseClassName}>{content}</div>
 }
 
-/** ∩ 형태 자리 배치 (가운데 상단 어블룸). 디자인 전 기본 뷰 */
+/** ∩ 형태 자리 배치 (가운데 상단 어블룸) */
 function SeatLayoutView({
 	layout,
 	className,
@@ -77,7 +77,7 @@ function SeatLayoutView({
 
 			<div className="flex flex-col gap-2">
 				{layout.rows.map((row) => (
-					<div key={row.row} className="flex items-center justify-center gap-10 md:gap-16">
+					<div key={row.row} className="flex items-center justify-center gap-4 md:gap-8">
 						<SeatCell
 							label={`좌${row.row}`}
 							occupant={row.left.occupant}
