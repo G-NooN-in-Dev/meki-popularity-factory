@@ -1,5 +1,8 @@
+'use client'
+
 import { Card, CardContent } from '@shared/ui/card'
 import { cn } from '@shared/ui/utils'
+import { type ReactNode } from 'react'
 
 import SeatLayoutView from '@/features/recruitment/seat-layout-view'
 import { formatKstDateTime } from '@/libs/kst-date'
@@ -8,6 +11,12 @@ import { getWaitlistNumber } from '@/libs/recruitment-constants'
 
 type RecruitmentStatusPanelProps = {
 	detail: TodayRecruitmentDetail
+	/** 주어지면 자리·예비를 클릭해 선택할 수 있다 (사원 취소용) */
+	onSelectEmployee?: (employeeId: number) => void
+	selectedEmployeeId?: number | null
+	selectDisabled?: boolean
+	/** 선택 영역 아래 액션(안내·취소 버튼 등). 선택 위치에 맞춰 배치 */
+	selectionActions?: ReactNode
 }
 
 type InfoFieldProps = {
@@ -29,11 +38,22 @@ function InfoField({ label, value, className, muted = false }: InfoFieldProps) {
 	)
 }
 
-/** 공고 현황(메타·자리배치·예비) */
-function RecruitmentStatusPanel({ detail }: RecruitmentStatusPanelProps) {
+/** 공고 현황(메타·자리배치·예비). 선택 props가 있으면 사원 취소용으로 동작 */
+function RecruitmentStatusPanel({
+	detail,
+	onSelectEmployee,
+	selectedEmployeeId = null,
+	selectDisabled = false,
+	selectionActions
+}: RecruitmentStatusPanelProps) {
 	const { recruitment, waitlistedMembers, layout, openSlots, fixedCount } = detail
 	const recruitSlots = Math.max(0, recruitment.capacity - fixedCount)
 	const description = recruitment.description?.trim()
+	const selectable = Boolean(onSelectEmployee)
+	// 예비에서 고른 경우에만 액션을 예비 섹션 아래에 둔다
+	const selectedIsWaitlisted = Boolean(
+		selectedEmployeeId && waitlistedMembers.some((member) => member.employeeId === selectedEmployeeId)
+	)
 
 	return (
 		<div className="flex w-full flex-col gap-8">
@@ -58,7 +78,15 @@ function RecruitmentStatusPanel({ detail }: RecruitmentStatusPanelProps) {
 
 			<section className="flex flex-col gap-3">
 				<h2 className="text-lg font-semibold tracking-tight">자리 배치도</h2>
-				<SeatLayoutView layout={layout} />
+				<SeatLayoutView
+					layout={layout}
+					onSelectEmployee={onSelectEmployee}
+					selectedEmployeeId={selectedEmployeeId}
+					selectDisabled={selectDisabled}
+				/>
+				{selectionActions && !selectedIsWaitlisted ? (
+					<div className="flex min-h-9 flex-wrap items-center justify-center gap-3 text-sm">{selectionActions}</div>
+				) : null}
 			</section>
 
 			<section className="flex flex-col gap-3">
@@ -70,9 +98,32 @@ function RecruitmentStatusPanel({ detail }: RecruitmentStatusPanelProps) {
 						</CardContent>
 					</Card>
 				) : (
-					<ul className="flex flex-col gap-2">
+					<ul className={cn('flex flex-col', selectable ? 'divide-y rounded-md border' : 'gap-2')}>
 						{waitlistedMembers.map((member) => {
 							const waitlistNumber = getWaitlistNumber(member.seatOrder, recruitment.capacity, member.role)
+							const selected = member.employeeId === selectedEmployeeId
+
+							if (selectable && onSelectEmployee) {
+								return (
+									<li key={member.id}>
+										<button
+											type="button"
+											disabled={selectDisabled}
+											aria-pressed={selected}
+											onClick={() => onSelectEmployee(member.employeeId)}
+											className={cn(
+												'flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm outline-none',
+												'hover:bg-muted focus-visible:ring-ring/50 focus-visible:ring-3',
+												'disabled:cursor-not-allowed disabled:opacity-50',
+												selected && 'bg-muted ring-primary ring-2 ring-inset'
+											)}
+										>
+											<span className="text-muted-foreground text-xs font-medium">예비 {waitlistNumber}번</span>
+											<span className="font-medium">{member.employeeName}</span>
+										</button>
+									</li>
+								)
+							}
 
 							return (
 								<li key={member.id}>
@@ -87,6 +138,9 @@ function RecruitmentStatusPanel({ detail }: RecruitmentStatusPanelProps) {
 						})}
 					</ul>
 				)}
+				{selectionActions && selectedIsWaitlisted ? (
+					<div className="flex min-h-9 flex-wrap items-center justify-center gap-3 text-sm">{selectionActions}</div>
+				) : null}
 			</section>
 		</div>
 	)

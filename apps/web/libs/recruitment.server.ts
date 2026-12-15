@@ -82,6 +82,13 @@ type WithdrawFromRecruitmentInput = {
 	cancelPassword: string
 }
 
+/** 취소 전 비밀번호만 검증 (실제 취소는 하지 않음) */
+type VerifyRecruitmentCancelPasswordInput = {
+	recruitmentId: number
+	employeeId: number
+	cancelPassword: string
+}
+
 type AdminWithdrawFromRecruitmentInput = {
 	recruitmentId: number
 	employeeId: number
@@ -774,6 +781,55 @@ async function withdrawMemberCore(options: WithdrawCoreOptions): Promise<Withdra
 	}
 }
 
+/**
+ * 사원 취소 전 비밀번호 검증만 수행.
+ * 우대 멤버·미신청·틀린 비밀번호는 RecruitmentError.
+ */
+async function verifyRecruitmentCancelPassword(input: VerifyRecruitmentCancelPasswordInput): Promise<void> {
+	const db = getDb()
+	const now = new Date()
+	await deleteExpiredRecruitment(now)
+
+	const [row] = await db.select().from(recruitment).where(eq(recruitment.id, input.recruitmentId)).limit(1)
+
+	if (!row) {
+		throw recruitmentError('모집공고를 찾을 수 없습니다.')
+	}
+
+	const { start, end } = getKstDayRange(now)
+
+	if (row.startsAt < start || row.startsAt >= end) {
+		throw recruitmentError('오늘의 모집공고가 아닙니다.')
+	}
+
+	const [targetRow] = await db
+		.select({
+			role: recruitmentMembers.role,
+			cancelPasswordHash: recruitmentMembers.cancelPasswordHash
+		})
+		.from(recruitmentMembers)
+		.where(and(eq(recruitmentMembers.recruitmentId, row.id), eq(recruitmentMembers.employeeId, input.employeeId)))
+		.limit(1)
+
+	if (!targetRow) {
+		throw recruitmentError('해당 사원의 신청·배치 내역이 없습니다.')
+	}
+
+	if (targetRow.role === 'fixed') {
+		throw recruitmentError('우대 멤버는 관리자가 직접 취소해야 합니다.')
+	}
+
+	const passwordError = getCancelPasswordError(input.cancelPassword)
+
+	if (passwordError) {
+		throw recruitmentError(passwordError)
+	}
+
+	if (!verifyCancelPassword(input.cancelPassword, targetRow.cancelPasswordHash)) {
+		throw recruitmentError('취소 비밀번호가 올바르지 않습니다.')
+	}
+}
+
 /** 사원 취소 — 우대·신청·예비. 취소 비밀번호 필요 */
 async function withdrawFromRecruitment(input: WithdrawFromRecruitmentInput): Promise<WithdrawFromRecruitmentResult> {
 	return withdrawMemberCore({
@@ -804,6 +860,7 @@ export {
 	isRecruitmentError,
 	updateRecruitment,
 	updateRecruitmentCapacity,
+	verifyRecruitmentCancelPassword,
 	withdrawFromRecruitment
 }
 export type {
@@ -818,6 +875,7 @@ export type {
 	TodayRecruitmentDetail,
 	UpdateRecruitmentCapacityInput,
 	UpdateRecruitmentInput,
+	VerifyRecruitmentCancelPasswordInput,
 	WithdrawFromRecruitmentInput,
 	WithdrawFromRecruitmentResult
 }

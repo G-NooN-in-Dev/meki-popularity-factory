@@ -11,6 +11,7 @@ import {
 	AlertDialogTitle
 } from '@shared/ui/alert-dialog'
 import { Button } from '@shared/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@shared/ui/dialog'
 import { Input } from '@shared/ui/input'
 import { Label } from '@shared/ui/label'
 import { Separator } from '@shared/ui/separator'
@@ -21,6 +22,8 @@ import { type FormEvent, useEffect, useMemo, useState, useTransition } from 'rea
 import {
 	applyRecruitmentAction,
 	type ApplyRecruitmentState,
+	verifyWithdrawPasswordAction,
+	type VerifyWithdrawPasswordState,
 	withdrawRecruitmentAction,
 	type WithdrawRecruitmentState
 } from '@/app/employee/actions'
@@ -44,6 +47,13 @@ const withdrawInitialState = {
 	message: null,
 	ok: false
 } satisfies WithdrawRecruitmentState
+
+const verifyPasswordInitialState = {
+	error: null,
+	field: null,
+	message: null,
+	ok: false
+} satisfies VerifyWithdrawPasswordState
 
 type TodayRecruitmentPanelProps = {
 	activeEmployees: Employee[]
@@ -85,16 +95,22 @@ function pickRandomDialogPosition(): DialogPosition {
 	}
 }
 
-/** 사원 — 금일 모집공고 + 신청/예비/취소  */
+/** 사원 — 금일 모집공고 + 신청 / 자리·예비 선택 취소 */
 function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitmentPanelProps) {
 	const [applyState, setApplyState] = useState<ApplyRecruitmentState>(applyInitialState)
 	const [withdrawState, setWithdrawState] = useState<WithdrawRecruitmentState>(withdrawInitialState)
+	const [verifyPasswordState, setVerifyPasswordState] =
+		useState<VerifyWithdrawPasswordState>(verifyPasswordInitialState)
 	const [applyPending, startApplyTransition] = useTransition()
 	const [withdrawPending, startWithdrawTransition] = useTransition()
+	const [verifyPending, startVerifyTransition] = useTransition()
 	const [employeeId, setEmployeeId] = useState('')
 	const [cancelPassword, setCancelPassword] = useState('')
-	const [withdrawEmployeeId, setWithdrawEmployeeId] = useState('')
+	const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | null>(null)
+	const [passwordDialogOpen, setPasswordDialogOpen] = useState(false)
 	const [withdrawPassword, setWithdrawPassword] = useState('')
+	/** 비밀번호 Dialog 검증 통과 후 AlertDialog·취소 API에 재사용 */
+	const [verifiedPassword, setVerifiedPassword] = useState('')
 	const [applyConfirmOpen, setApplyConfirmOpen] = useState(false)
 	const [withdrawConfirmOpen, setWithdrawConfirmOpen] = useState(false)
 	const [applyDialogPosition, setApplyDialogPosition] = useState<DialogPosition>(CENTER_DIALOG_POSITION)
@@ -103,19 +119,18 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 	const takenIds = useMemo(() => new Set(today?.members.map((member) => member.employeeId) ?? []), [today])
 
 	const eligibleEmployees = activeEmployees.filter((employee) => !takenIds.has(employee.id))
-	// 신청·예비만 사원 취소 가능. 우대 멤버는 관리자 강제 취소
-	const withdrawableEmployees = activeEmployees.filter((employee) => {
-		const member = today?.members.find((item) => item.employeeId === employee.id)
-		return member?.role === 'applied' || member?.role === 'waitlisted'
-	})
 
 	const opensAtMs = today ? toDate(today.recruitment.opensAt).getTime() : 0
 	const isOpen = Boolean(today && nowMs >= opensAtMs)
 	const isFull = Boolean(today && today.openSlots <= 0)
 	const hasCancelPassword = cancelPassword.length >= CANCEL_PASSWORD_MIN && cancelPassword.length <= CANCEL_PASSWORD_MAX
 	const canApply = Boolean(today && isOpen && employeeId && hasCancelPassword)
-	const canWithdraw = Boolean(today && withdrawEmployeeId && withdrawPassword.length > 0)
-	const pending = applyPending || withdrawPending
+	const canSubmitWithdrawPassword = withdrawPassword.length > 0
+	const pending = applyPending || withdrawPending || verifyPending
+
+	const selectedMember = today?.members.find((member) => member.employeeId === selectedEmployeeId) ?? null
+	const selectedIsFixed = selectedMember?.role === 'fixed'
+	const selectedCanWithdraw = selectedMember?.role === 'applied' || selectedMember?.role === 'waitlisted'
 
 	/** 신청 폼 제출 → 확인 다이얼로그만 연다 */
 	function handleApplySubmit(event: FormEvent<HTMLFormElement>) {
@@ -161,37 +176,83 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		})
 	}
 
-	/** 취소 폼 제출 → 바로 처리하지 않고 확인 다이얼로그만 연다 */
-	function handleWithdrawSubmit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault()
+	function handleSelectEmployee(nextEmployeeId: number) {
+		setSelectedEmployeeId((current) => (current === nextEmployeeId ? null : nextEmployeeId))
+	}
 
-		if (!canWithdraw) {
+	function handleOpenPasswordDialog() {
+		if (!selectedCanWithdraw) {
 			return
 		}
 
-		setWithdrawConfirmOpen(true)
+		setWithdrawPassword('')
+		setVerifyPasswordState(verifyPasswordInitialState)
+		setPasswordDialogOpen(true)
 	}
 
-	/** 다이얼로그 확인 후 취소 · 이탈 처리 */
-	function handleWithdraw() {
-		if (!today) {
+	function closePasswordDialog() {
+		if (verifyPending) {
+			return
+		}
+
+		setPasswordDialogOpen(false)
+		setWithdrawPassword('')
+		setVerifyPasswordState(verifyPasswordInitialState)
+	}
+
+	/** 비밀번호 Dialog 제출 → 서버 검증 후 확인 AlertDialog */
+	function handleVerifyPasswordSubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault()
+
+		if (!today || !selectedMember || !canSubmitWithdrawPassword) {
 			return
 		}
 
 		const formData = new FormData()
 		formData.set('recruitmentId', String(today.recruitment.id))
-		formData.set('employeeId', withdrawEmployeeId)
+		formData.set('employeeId', String(selectedMember.employeeId))
 		formData.set('cancelPassword', withdrawPassword)
+
+		startVerifyTransition(async () => {
+			const result = await verifyWithdrawPasswordAction(verifyPasswordState, formData)
+
+			if (result.ok) {
+				setVerifiedPassword(withdrawPassword)
+				setPasswordDialogOpen(false)
+				setWithdrawPassword('')
+				setVerifyPasswordState(verifyPasswordInitialState)
+				setWithdrawConfirmOpen(true)
+				return
+			}
+
+			setVerifyPasswordState(result)
+
+			if (result.error) {
+				toast.error(result.error)
+			}
+		})
+	}
+
+	/** 확인 AlertDialog 후 실제 취소 */
+	function handleWithdraw() {
+		if (!today || !selectedMember || !verifiedPassword) {
+			return
+		}
+
+		const formData = new FormData()
+		formData.set('recruitmentId', String(today.recruitment.id))
+		formData.set('employeeId', String(selectedMember.employeeId))
+		formData.set('cancelPassword', verifiedPassword)
 
 		startWithdrawTransition(async () => {
 			const result = await withdrawRecruitmentAction(withdrawState, formData)
 
 			setWithdrawConfirmOpen(false)
+			setVerifiedPassword('')
 
 			if (result.ok && result.message) {
 				toast.success(result.message)
-				setWithdrawEmployeeId('')
-				setWithdrawPassword('')
+				setSelectedEmployeeId(null)
 				setWithdrawState(result)
 				return
 			}
@@ -215,15 +276,45 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		}
 	}, [])
 
+	// 실시간 갱신으로 멤버가 사라지면 선택·다이얼로그를 렌더 단계에서 정리
+	if (
+		selectedEmployeeId !== null &&
+		(!today || !today.members.some((member) => member.employeeId === selectedEmployeeId))
+	) {
+		setSelectedEmployeeId(null)
+		setPasswordDialogOpen(false)
+		setWithdrawConfirmOpen(false)
+		setVerifiedPassword('')
+		setWithdrawPassword('')
+	}
+
 	if (!today) {
 		return <p className="text-muted-foreground text-sm">모집공고가 존재하지 않습니다. 대표에게 문의해주세요.</p>
 	}
 
 	const opensLabel = formatKstDateTime(today.recruitment.opensAt)
-	// 확인 다이얼로그에 표시할 신청·취소 대상
 	const applyTarget = activeEmployees.find((employee) => String(employee.id) === employeeId) ?? null
-	const withdrawTarget = activeEmployees.find((employee) => String(employee.id) === withdrawEmployeeId) ?? null
-	const withdrawTargetMember = today.members.find((member) => String(member.employeeId) === withdrawEmployeeId) ?? null
+
+	const selectionActions = selectedMember ? (
+		selectedIsFixed ? (
+			<p className="text-muted-foreground text-center">우대 멤버는 직접 취소가 불가합니다. 관리자에게 문의해주세요.</p>
+		) : selectedCanWithdraw ? (
+			<>
+				<span>
+					<span className="font-medium">{selectedMember.employeeName}</span>
+					<span className="text-muted-foreground"> ({RECRUITMENT_MEMBER_ROLE_LABELS[selectedMember.role]}) 선택됨</span>
+				</span>
+				<Button type="button" variant="destructive" size="sm" disabled={pending} onClick={handleOpenPasswordDialog}>
+					신청 취소
+				</Button>
+				<Button type="button" variant="ghost" size="sm" disabled={pending} onClick={() => setSelectedEmployeeId(null)}>
+					선택 해제
+				</Button>
+			</>
+		) : null
+	) : (
+		<span className="text-muted-foreground">취소를 원하면 자리 배치도나 예비 명단에서 닉네임을 선택해 주세요.</span>
+	)
 
 	return (
 		<div className="flex flex-col gap-10">
@@ -302,65 +393,6 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 				</form>
 			</section>
 
-			<section className="flex w-full flex-col gap-4">
-				<h2 className="text-lg font-semibold tracking-tight">취소 신청</h2>
-				<p className="text-muted-foreground text-sm">신청을 취소합니다. 신청할 때 등록한 비밀번호가 필요합니다.</p>
-
-				<form onSubmit={handleWithdrawSubmit} className="flex flex-col gap-4">
-					<div className="flex flex-col gap-2">
-						<Label htmlFor="withdraw-employee">사원 선택</Label>
-						<select
-							id="withdraw-employee"
-							name="employeeId"
-							value={withdrawEmployeeId}
-							disabled={pending || withdrawableEmployees.length === 0}
-							onChange={(event) => setWithdrawEmployeeId(event.target.value)}
-							aria-invalid={withdrawState.field === 'employeeId' ? true : undefined}
-							className="border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 rounded-md border px-3 text-sm outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50"
-						>
-							<option value="">선택해 주세요</option>
-							{withdrawableEmployees.map((employee) => {
-								const member = today.members.find((item) => item.employeeId === employee.id)
-								const roleLabel = member ? RECRUITMENT_MEMBER_ROLE_LABELS[member.role] : null
-
-								return (
-									<option key={employee.id} value={employee.id}>
-										{roleLabel ? `${employee.name} (${roleLabel})` : employee.name}
-									</option>
-								)
-							})}
-						</select>
-					</div>
-
-					<div className="flex flex-col gap-2">
-						<Label htmlFor="withdraw-cancel-password">취소 비밀번호</Label>
-						<Input
-							id="withdraw-cancel-password"
-							name="cancelPassword"
-							type="password"
-							autoComplete="current-password"
-							value={withdrawPassword}
-							maxLength={CANCEL_PASSWORD_MAX}
-							disabled={pending}
-							onChange={(event) => setWithdrawPassword(event.target.value)}
-							aria-invalid={withdrawState.field === 'cancelPassword' ? true : undefined}
-							placeholder="신청 시 만든 비밀번호"
-						/>
-					</div>
-
-					<Button type="submit" variant="destructive" disabled={!canWithdraw || pending}>
-						{withdrawPending ? (
-							<>
-								취소 중
-								<Spinner />
-							</>
-						) : (
-							'취소하기'
-						)}
-					</Button>
-				</form>
-			</section>
-
 			<AlertDialog
 				open={applyConfirmOpen}
 				onOpenChange={(open) => {
@@ -395,21 +427,79 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 				</AlertDialogContent>
 			</AlertDialog>
 
+			<Dialog
+				open={passwordDialogOpen}
+				onOpenChange={(open) => {
+					if (!open) {
+						closePasswordDialog()
+					}
+				}}
+			>
+				<DialogContent className="sm:max-w-md" showCloseButton={!verifyPending}>
+					<form onSubmit={handleVerifyPasswordSubmit} className="flex flex-col gap-6">
+						<DialogHeader>
+							<DialogTitle>{selectedMember ? `${selectedMember.employeeName} 님 신청 취소` : '신청 취소'}</DialogTitle>
+							<DialogDescription>신청할 때 등록한 취소 비밀번호를 입력해 주세요.</DialogDescription>
+						</DialogHeader>
+
+						<div className="flex flex-col gap-2">
+							<Label htmlFor="withdraw-cancel-password">취소 비밀번호</Label>
+							<Input
+								id="withdraw-cancel-password"
+								name="cancelPassword"
+								type="password"
+								autoComplete="current-password"
+								value={withdrawPassword}
+								maxLength={CANCEL_PASSWORD_MAX}
+								disabled={verifyPending}
+								onChange={(event) => setWithdrawPassword(event.target.value)}
+								aria-invalid={verifyPasswordState.field === 'cancelPassword' ? true : undefined}
+								placeholder="신청 시 만든 비밀번호"
+								autoFocus
+							/>
+						</div>
+
+						<DialogFooter className="flex flex-row gap-2">
+							<Button
+								type="button"
+								variant="outline"
+								disabled={verifyPending}
+								onClick={closePasswordDialog}
+								className="flex-1"
+							>
+								닫기
+							</Button>
+							<Button type="submit" disabled={!canSubmitWithdrawPassword || verifyPending} className="flex-1">
+								{verifyPending ? (
+									<>
+										확인 중
+										<Spinner />
+									</>
+								) : (
+									'비밀번호 확인'
+								)}
+							</Button>
+						</DialogFooter>
+					</form>
+				</DialogContent>
+			</Dialog>
+
 			<AlertDialog
 				open={withdrawConfirmOpen}
 				onOpenChange={(open) => {
 					if (!open && !withdrawPending) {
 						setWithdrawConfirmOpen(false)
+						setVerifiedPassword('')
 					}
 				}}
 			>
 				<AlertDialogContent className="data-[size=default]:max-w-sm data-[size=default]:sm:max-w-xl">
 					<AlertDialogHeader>
 						<AlertDialogTitle>
-							{withdrawTarget ? `${withdrawTarget.name} 님의 신청을 취소할까요?` : '신청 취소'}
+							{selectedMember ? `${selectedMember.employeeName} 님의 신청을 취소할까요?` : '신청 취소'}
 						</AlertDialogTitle>
 						<AlertDialogDescription className="w-full">
-							{withdrawTargetMember?.role === 'waitlisted'
+							{selectedMember?.role === 'waitlisted'
 								? '예비 신청이 취소되며, 이후 순번이 자동으로 당겨집니다.'
 								: '신청이 취소되면 예비 멤버가 자동으로 승격됩니다.'}
 						</AlertDialogDescription>
@@ -425,7 +515,13 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 
 			<Separator />
 
-			<RecruitmentStatusPanel detail={today} />
+			<RecruitmentStatusPanel
+				detail={today}
+				onSelectEmployee={handleSelectEmployee}
+				selectedEmployeeId={selectedEmployeeId}
+				selectDisabled={pending}
+				selectionActions={selectionActions}
+			/>
 		</div>
 	)
 }

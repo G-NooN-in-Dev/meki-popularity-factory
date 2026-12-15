@@ -3,7 +3,12 @@
 import { revalidatePath } from 'next/cache'
 
 import { getCancelPasswordError } from '@/libs/cancel-password'
-import { applyToRecruitment, isRecruitmentError, withdrawFromRecruitment } from '@/libs/recruitment.server'
+import {
+	applyToRecruitment,
+	isRecruitmentError,
+	verifyRecruitmentCancelPassword,
+	withdrawFromRecruitment
+} from '@/libs/recruitment.server'
 
 type ApplyRecruitmentField = 'employeeId' | 'cancelPassword'
 
@@ -19,6 +24,15 @@ type WithdrawRecruitmentField = 'employeeId' | 'cancelPassword'
 type WithdrawRecruitmentState = {
 	error: string | null
 	field: WithdrawRecruitmentField | null
+	ok: boolean
+	message: string | null
+}
+
+type VerifyWithdrawPasswordField = 'employeeId' | 'cancelPassword'
+
+type VerifyWithdrawPasswordState = {
+	error: string | null
+	field: VerifyWithdrawPasswordField | null
 	ok: boolean
 	message: string | null
 }
@@ -107,6 +121,75 @@ async function applyRecruitmentAction(
 	}
 }
 
+/** 취소 전 비밀번호만 검증. 성공 후 확인 AlertDialog로 이어간다 */
+async function verifyWithdrawPasswordAction(
+	_prevState: VerifyWithdrawPasswordState,
+	formData: FormData
+): Promise<VerifyWithdrawPasswordState> {
+	const recruitmentIdRaw = formData.get('recruitmentId')
+	const employeeIdRaw = formData.get('employeeId')
+	const cancelPasswordRaw = formData.get('cancelPassword')
+
+	if (typeof recruitmentIdRaw !== 'string' || recruitmentIdRaw.length === 0) {
+		return { error: '모집공고를 찾을 수 없습니다.', field: null, message: null, ok: false }
+	}
+
+	const recruitmentId = Number(recruitmentIdRaw)
+
+	if (!Number.isInteger(recruitmentId) || recruitmentId <= 0) {
+		return { error: '모집공고를 찾을 수 없습니다.', field: null, message: null, ok: false }
+	}
+
+	if (typeof employeeIdRaw !== 'string' || employeeIdRaw.length === 0) {
+		return { error: '취소할 사원을 선택해 주세요.', field: 'employeeId', message: null, ok: false }
+	}
+
+	const employeeId = Number(employeeIdRaw)
+
+	if (!Number.isInteger(employeeId) || employeeId <= 0) {
+		return { error: '취소할 사원을 선택해 주세요.', field: 'employeeId', message: null, ok: false }
+	}
+
+	if (typeof cancelPasswordRaw !== 'string' || cancelPasswordRaw.length === 0) {
+		return {
+			error: '취소 비밀번호를 입력해 주세요.',
+			field: 'cancelPassword',
+			message: null,
+			ok: false
+		}
+	}
+
+	const cancelPassword = cancelPasswordRaw
+	const passwordError = getCancelPasswordError(cancelPassword)
+
+	if (passwordError) {
+		return { error: passwordError, field: 'cancelPassword', message: null, ok: false }
+	}
+
+	try {
+		await verifyRecruitmentCancelPassword({ recruitmentId, employeeId, cancelPassword })
+
+		return {
+			error: null,
+			field: null,
+			message: null,
+			ok: true
+		}
+	} catch (error) {
+		if (isRecruitmentError(error)) {
+			const field = error.message.includes('비밀번호') ? 'cancelPassword' : null
+			return { error: error.message, field, message: null, ok: false }
+		}
+
+		return {
+			error: '비밀번호 확인에 실패했습니다. 잠시 후 다시 시도해 주세요.',
+			field: null,
+			message: null,
+			ok: false
+		}
+	}
+}
+
 /** 본인원·예비 취소 (본인원 이탈 시 예비 승격). 신청 시 만든 비밀번호 필요 */
 async function withdrawRecruitmentAction(
 	_prevState: WithdrawRecruitmentState,
@@ -186,5 +269,12 @@ async function withdrawRecruitmentAction(
 	}
 }
 
-export { applyRecruitmentAction, withdrawRecruitmentAction }
-export type { ApplyRecruitmentField, ApplyRecruitmentState, WithdrawRecruitmentField, WithdrawRecruitmentState }
+export { applyRecruitmentAction, verifyWithdrawPasswordAction, withdrawRecruitmentAction }
+export type {
+	ApplyRecruitmentField,
+	ApplyRecruitmentState,
+	VerifyWithdrawPasswordField,
+	VerifyWithdrawPasswordState,
+	WithdrawRecruitmentField,
+	WithdrawRecruitmentState
+}
