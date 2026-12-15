@@ -51,6 +51,40 @@ type TodayRecruitmentPanelProps = {
 	nowIso: string
 }
 
+type DialogPosition = {
+	top: string
+	left: string
+}
+
+const CENTER_DIALOG_POSITION = { top: '50%', left: '50%' } satisfies DialogPosition
+
+/**
+ * 다이얼로그 top만 뷰포트 안 안전한 범위에서 랜덤. left는 가로 중앙 고정.
+ * -translate-1/2 기준이라 halfH + padding 안쪽으로만 뽑고, 공간이 없으면 중앙.
+ */
+function pickRandomDialogPosition(): DialogPosition {
+	const pad = 16
+	// AlertDialogContent 높이 대략치 (제목·설명·버튼)
+	const estimatedHeight = 240
+
+	const viewport = window.visualViewport
+	const vh = viewport?.height ?? window.innerHeight
+	const offsetTop = viewport?.offsetTop ?? 0
+
+	const dialogHeight = Math.min(estimatedHeight, vh - pad * 2)
+	const halfH = dialogHeight / 2
+
+	const minTop = offsetTop + pad + halfH
+	const maxTop = offsetTop + vh - pad - halfH
+
+	const top = maxTop <= minTop ? offsetTop + vh / 2 : minTop + Math.random() * (maxTop - minTop)
+
+	return {
+		top: `${Math.round(top)}px`,
+		left: '50%'
+	}
+}
+
 /** 사원 — 금일 모집공고 + 신청/예비/취소  */
 function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitmentPanelProps) {
 	const [applyState, setApplyState] = useState<ApplyRecruitmentState>(applyInitialState)
@@ -61,7 +95,9 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 	const [cancelPassword, setCancelPassword] = useState('')
 	const [withdrawEmployeeId, setWithdrawEmployeeId] = useState('')
 	const [withdrawPassword, setWithdrawPassword] = useState('')
+	const [applyConfirmOpen, setApplyConfirmOpen] = useState(false)
 	const [withdrawConfirmOpen, setWithdrawConfirmOpen] = useState(false)
+	const [applyDialogPosition, setApplyDialogPosition] = useState<DialogPosition>(CENTER_DIALOG_POSITION)
 	const [nowMs, setNowMs] = useState(() => new Date(nowIso).getTime())
 
 	const takenIds = useMemo(() => new Set(today?.members.map((member) => member.employeeId) ?? []), [today])
@@ -81,10 +117,33 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 	const canWithdraw = Boolean(today && withdrawEmployeeId && withdrawPassword.length > 0)
 	const pending = applyPending || withdrawPending
 
-	/** 신청 */
-	function handleApply(formData: FormData) {
+	/** 신청 폼 제출 → 확인 다이얼로그만 연다 */
+	function handleApplySubmit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault()
+
+		if (!canApply) {
+			return
+		}
+
+		setApplyDialogPosition(pickRandomDialogPosition())
+		setApplyConfirmOpen(true)
+	}
+
+	/** 다이얼로그 확인 후 실제 신청 */
+	function handleApply() {
+		if (!today) {
+			return
+		}
+
+		const formData = new FormData()
+		formData.set('recruitmentId', String(today.recruitment.id))
+		formData.set('employeeId', employeeId)
+		formData.set('cancelPassword', cancelPassword)
+
 		startApplyTransition(async () => {
 			const result = await applyRecruitmentAction(applyState, formData)
+
+			setApplyConfirmOpen(false)
 
 			if (result.ok && result.message) {
 				toast.success(result.message)
@@ -161,7 +220,8 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 	}
 
 	const opensLabel = formatKstDateTime(today.recruitment.opensAt)
-	// 확인 다이얼로그에 표시할 취소 대상
+	// 확인 다이얼로그에 표시할 신청·취소 대상
+	const applyTarget = activeEmployees.find((employee) => String(employee.id) === employeeId) ?? null
 	const withdrawTarget = activeEmployees.find((employee) => String(employee.id) === withdrawEmployeeId) ?? null
 	const withdrawTargetMember = today.members.find((member) => String(member.employeeId) === withdrawEmployeeId) ?? null
 
@@ -183,7 +243,7 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 					</p>
 				)}
 
-				<form action={handleApply} className="flex flex-col gap-4">
+				<form onSubmit={handleApplySubmit} className="flex flex-col gap-4">
 					<input type="hidden" name="recruitmentId" value={today.recruitment.id} />
 
 					<div className="flex flex-col gap-2">
@@ -300,6 +360,40 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 					</Button>
 				</form>
 			</section>
+
+			<AlertDialog
+				open={applyConfirmOpen}
+				onOpenChange={(open) => {
+					if (!open && !applyPending) {
+						setApplyConfirmOpen(false)
+					}
+				}}
+			>
+				<AlertDialogContent
+					className="max-w-[min(100vw-2rem,24rem)] data-[size=default]:max-w-[min(100vw-2rem,24rem)] data-[size=default]:sm:max-w-xl"
+					style={{
+						top: applyDialogPosition.top,
+						left: applyDialogPosition.left
+					}}
+				>
+					<AlertDialogHeader>
+						<AlertDialogTitle>
+							{applyTarget ? `${applyTarget.name} 님으로 ${isFull ? '예비 신청' : '신청'}할까요?` : '신청 확인'}
+						</AlertDialogTitle>
+						<AlertDialogDescription className="w-full">
+							{isFull
+								? '정원이 마감되어 예비번호가 부여됩니다. 확인을 누르면 신청이 완료됩니다.'
+								: '확인을 누르면 신청이 완료되어 자리에 배치됩니다.'}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+					<AlertDialogFooter className="flex-row justify-end">
+						<AlertDialogCancel disabled={applyPending}>닫기</AlertDialogCancel>
+						<AlertDialogAction type="button" disabled={applyPending} onClick={handleApply}>
+							{applyPending ? <Spinner /> : isFull ? '예비 신청하기' : '신청하기'}
+						</AlertDialogAction>
+					</AlertDialogFooter>
+				</AlertDialogContent>
+			</AlertDialog>
 
 			<AlertDialog
 				open={withdrawConfirmOpen}
