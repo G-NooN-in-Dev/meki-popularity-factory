@@ -25,7 +25,7 @@ function getApplyStatusMessage({
 	}
 
 	if (isFull) {
-		return `정원이 마감되었습니다. 신청 시 예비번호가 부여됩니다. (예비 ${waitlistedCount}명)`
+		return `정원이 마감되었습니다.\n신청 시 예비번호가 부여됩니다. (예비 ${waitlistedCount}명)`
 	}
 
 	return `지금 바로 신청하세요!! (남은 자리 ${openSlots}명)`
@@ -46,7 +46,9 @@ function getApplyCtaLabel({ isOpen, isFull, opensLabel }: ApplyCtaLabelInput): s
 
 /** 안내 문구 강조 (정원 마감 시 destructive) */
 function getApplyStatusClassName(isOpen: boolean, isFull: boolean): string {
-	return isFull && isOpen ? 'text-destructive text-sm font-semibold' : 'text-muted-foreground text-sm'
+	return isFull && isOpen
+		? 'text-destructive text-sm font-semibold whitespace-pre-line'
+		: 'text-muted-foreground text-sm'
 }
 
 export { getApplyCtaLabel, getApplyStatusClassName, getApplyStatusMessage }

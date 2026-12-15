@@ -387,7 +387,7 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 				<DrawerContent ref={setApplyDrawerContainer}>
 					<DrawerHeader className="text-left">
 						<DrawerTitle>신청</DrawerTitle>
-						<DrawerDescription>{statusMessage}</DrawerDescription>
+						<DrawerDescription className="whitespace-pre-line">{statusMessage}</DrawerDescription>
 					</DrawerHeader>
 					<div className="overflow-y-auto overscroll-contain px-4 pb-6" data-vaul-no-drag="">
 						<ApplyFormFields idPrefix="mobile" selectPortalContainer={applyDrawerContainer} {...applyFormProps} />
