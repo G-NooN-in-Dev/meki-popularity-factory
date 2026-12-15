@@ -38,6 +38,14 @@ function isEmployeeStatus(value: string): value is EmployeeStatus {
 	return (EMPLOYEE_STATUSES as readonly string[]).includes(value)
 }
 
+/** 사원 변경이 반영되는 관리자·사원 화면 */
+function revalidateEmployeePaths() {
+	revalidatePath('/admin/employees')
+	revalidatePath('/admin/recruitment')
+	revalidatePath('/employee')
+	revalidatePath('/employee/list')
+}
+
 /** 상태 변경 우선, 그 외는 일반 수정 메시지 */
 function buildUpdateSuccessMessage(name: string, previousStatus: EmployeeStatus, nextStatus: EmployeeStatus) {
 	if (previousStatus === nextStatus) {
@@ -119,7 +127,7 @@ async function createEmployeeAction(_prevState: CreateEmployeeState, formData: F
 		}
 	}
 
-	revalidatePath('/admin/employees')
+	revalidateEmployeePaths()
 	return { error: null, field: null, ok: true }
 }
 
@@ -243,7 +251,7 @@ async function updateEmployeeAction(_prevState: UpdateEmployeeState, formData: F
 			note
 		})
 
-		revalidatePath('/admin/employees')
+		revalidateEmployeePaths()
 		return {
 			error: null,
 			field: null,
