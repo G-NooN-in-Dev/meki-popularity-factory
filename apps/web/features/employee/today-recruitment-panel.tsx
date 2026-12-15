@@ -29,7 +29,7 @@ import {
 } from '@/app/employee/actions'
 import { ApplyFormFields, type ApplyFormFieldsProps } from '@/features/employee/apply-form-fields'
 import {
-	getApplyCtaLabel,
+	getApplyEntryCtaLabel,
 	getApplyStatusClassName,
 	getApplyStatusMessage
 } from '@/features/employee/apply-status-message'
@@ -304,7 +304,7 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 		waitlistedCount: today.waitlistedCount
 	})
 	const statusClassName = getApplyStatusClassName(isOpen, isFull)
-	const ctaLabel = getApplyCtaLabel({ isOpen, isFull, opensLabel })
+	const entryCtaLabel = getApplyEntryCtaLabel({ isOpen, isFull, opensLabel })
 
 	const selectionActions = selectedMember ? (
 		selectedIsFixed ? (
@@ -346,11 +346,11 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 
 	return (
 		<>
-			{/* md 미만: 상단 CTA → Drawer */}
+			{/* md 미만: 상단 CTA → Drawer. 오픈 전에도 사원·비밀번호 사전 설정 가능 (제출은 canApply로 막음) */}
 			<div className="mb-6 flex flex-col gap-3 md:hidden">
 				<p className={statusClassName}>{statusMessage}</p>
-				<Button type="button" disabled={!isOpen || pending} onClick={() => setApplyDrawerOpen(true)}>
-					{ctaLabel}
+				<Button type="button" disabled={pending} onClick={() => setApplyDrawerOpen(true)}>
+					{entryCtaLabel}
 				</Button>
 			</div>
 

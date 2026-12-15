@@ -31,7 +31,7 @@ function getApplyStatusMessage({
 	return `지금 바로 신청하세요!! (남은 자리 ${openSlots}명)`
 }
 
-/** 신청 CTA / 제출 버튼 라벨 */
+/** 신청 제출 버튼 라벨 (오픈 전에는 비활성 + 대기 문구) */
 function getApplyCtaLabel({ isOpen, isFull, opensLabel }: ApplyCtaLabelInput): string {
 	if (!isOpen) {
 		return `오픈 대기 (${opensLabel})`
@@ -44,6 +44,15 @@ function getApplyCtaLabel({ isOpen, isFull, opensLabel }: ApplyCtaLabelInput): s
 	return '신청하기'
 }
 
+/** 모바일 상단 CTA — Drawer 진입용. 오픈 전에는 사전 설정 유도 */
+function getApplyEntryCtaLabel({ isOpen, isFull, opensLabel }: ApplyCtaLabelInput): string {
+	if (!isOpen) {
+		return '사전 설정하기'
+	}
+
+	return getApplyCtaLabel({ isOpen, isFull, opensLabel })
+}
+
 /** 안내 문구 강조 (정원 마감 시 destructive) */
 function getApplyStatusClassName(isOpen: boolean, isFull: boolean): string {
 	return isFull && isOpen
@@ -51,5 +60,5 @@ function getApplyStatusClassName(isOpen: boolean, isFull: boolean): string {
 		: 'text-muted-foreground text-sm'
 }
 
-export { getApplyCtaLabel, getApplyStatusClassName, getApplyStatusMessage }
+export { getApplyCtaLabel, getApplyEntryCtaLabel, getApplyStatusClassName, getApplyStatusMessage }
 export type { ApplyCtaLabelInput, ApplyStatusMessageInput }
