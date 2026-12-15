@@ -2,6 +2,14 @@
 const EMPLOYEE_STAR_MIN = 0
 const EMPLOYEE_STAR_MAX = 4
 
+/** ★ 티어(1~4)별 인기도 달성 기준. 0은 미달 */
+const EMPLOYEE_STAR_THRESHOLDS = [
+	{ star: 1, popularity: 1000 },
+	{ star: 2, popularity: 2000 },
+	{ star: 3, popularity: 5000 },
+	{ star: 4, popularity: 10000 }
+] as const
+
 const EMPLOYEE_NAME_MAX = 255
 const EMPLOYEE_NOTE_MAX = 500
 const EMPLOYEE_STATUS_REASON_MAX = 500
@@ -27,6 +35,7 @@ export {
 	EMPLOYEE_NOTE_MAX,
 	EMPLOYEE_STAR_MAX,
 	EMPLOYEE_STAR_MIN,
+	EMPLOYEE_STAR_THRESHOLDS,
 	EMPLOYEE_STATUS_LABELS,
 	EMPLOYEE_STATUS_REASON_MAX,
 	EMPLOYEE_STATUSES,
