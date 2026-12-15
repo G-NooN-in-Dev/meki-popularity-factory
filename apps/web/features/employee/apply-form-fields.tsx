@@ -33,7 +33,7 @@ type ApplyFormFieldsProps = {
 	onSubmit: (event: FormEvent<HTMLFormElement>) => void
 	/** 사이드바용 안내. Drawer는 헤더 description을 쓰므로 생략 */
 	statusHint?: ReactNode
-	/** Drawer Content. 있으면 Select 옵션을 그 안으로 포털 (vaul 스크롤 충돌 방지) */
+	/** Drawer Content. 있으면 Select 옵션을 그 안으로 포털 (vaul 스크롤 충돌 방지). 없으면 생략 → body */
 	selectPortalContainer?: HTMLElement | null
 }
 
@@ -55,7 +55,7 @@ function ApplyFormFields({
 	onCancelPasswordChange,
 	onSubmit,
 	statusHint,
-	selectPortalContainer = null
+	selectPortalContainer
 }: ApplyFormFieldsProps) {
 	const employeeFieldId = `${idPrefix}-apply-employee`
 	const passwordFieldId = `${idPrefix}-apply-cancel-password`
@@ -86,7 +86,12 @@ function ApplyFormFields({
 						>
 							<SelectValue placeholder="사원을 선택해 주세요" />
 						</SelectTrigger>
-						<SelectContent alignItemWithTrigger={false} className="max-h-72" container={selectPortalContainer}>
+						{/* null이면 Base UI Portal이 body로 안 감 → Drawer일 때만 container 전달 */}
+						<SelectContent
+							alignItemWithTrigger={false}
+							className="max-h-72"
+							container={selectPortalContainer ?? undefined}
+						>
 							{eligibleEmployees.map((employee) => (
 								<SelectItem key={employee.id} value={String(employee.id)}>
 									{employee.name}

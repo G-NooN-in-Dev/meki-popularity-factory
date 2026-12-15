@@ -62,8 +62,9 @@ function SelectContent({
 }: SelectPrimitive.Popup.Props &
 	Pick<SelectPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset' | 'alignItemWithTrigger'> &
 	Pick<SelectPrimitive.Portal.Props, 'container'>) {
+	// container=null이면 FloatingPortal이 body로 안 가고 대기함 → undefined만 넘김
 	return (
-		<SelectPrimitive.Portal container={container}>
+		<SelectPrimitive.Portal container={container ?? undefined}>
 			{/* z-toast: Dialog(z-modal) 위에서도 옵션이 보이도록 */}
 			<SelectPrimitive.Positioner
 				side={side}
