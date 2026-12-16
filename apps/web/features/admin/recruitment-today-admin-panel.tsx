@@ -130,16 +130,16 @@ function RecruitmentTodayAdminPanel({ detail }: RecruitmentTodayAdminPanelProps)
 				{waitlistedMembers.length === 0 ? (
 					<p className="text-muted-foreground text-sm">예비 신청자가 없습니다.</p>
 				) : (
-					<ul className="flex w-full flex-col divide-y rounded-md border">
+					<ul className="grid w-full grid-cols-2 gap-2">
 						{waitlistedMembers.map((member) => {
 							const { employeeId, employeeName, id, role, seatOrder } = member
 							return (
-								<li key={id} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-									<span className="flex items-baseline gap-2">
-										<span className="text-muted-foreground w-12 shrink-0 text-xs">
+								<li key={id} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
+									<span className="flex min-w-0 items-baseline gap-2">
+										<span className="text-muted-foreground shrink-0 text-xs">
 											예비 {getWaitlistNumber(seatOrder, recruitment.capacity, role)}번
 										</span>
-										<span className="font-medium">{employeeName}</span>
+										<span className="truncate font-medium">{employeeName}</span>
 									</span>
 									<Button
 										type="button"

@@ -98,7 +98,7 @@ function RecruitmentStatusPanel({
 						</CardContent>
 					</Card>
 				) : (
-					<ul className={cn('flex flex-col', selectable ? 'divide-y rounded-md border' : 'gap-2')}>
+					<ul className="grid grid-cols-2 gap-2">
 						{waitlistedMembers.map((member) => {
 							const waitlistNumber = getWaitlistNumber(member.seatOrder, recruitment.capacity, member.role)
 							const selected = member.employeeId === selectedEmployeeId
@@ -112,7 +112,7 @@ function RecruitmentStatusPanel({
 											aria-pressed={selected}
 											onClick={() => onSelectEmployee(member.employeeId)}
 											className={cn(
-												'flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left text-sm outline-none',
+												'flex w-full cursor-pointer items-center gap-3 rounded-md border px-3 py-2 text-left text-sm outline-none',
 												'hover:bg-muted focus-visible:ring-ring/50 focus-visible:ring-3',
 												'disabled:cursor-not-allowed disabled:opacity-50',
 												selected && 'bg-muted ring-primary ring-2 ring-inset'
