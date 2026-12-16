@@ -2,14 +2,10 @@ import type { Metadata } from 'next'
 import { Suspense } from 'react'
 
 import AdminOverviewLoading, { DESCRIPTION, TITLE } from '@/app/admin/(overview)/loading'
-import ContentPending from '@/components/content-pending'
 import PageHeading from '@/components/page-heading'
 import PageShell from '@/components/page-shell'
 import { AdminLoginForm } from '@/features/admin/admin-login-form'
-import LiveRefresh from '@/features/recruitment/live-refresh'
-import RecruitmentStatusPanel from '@/features/recruitment/recruitment-status-panel'
 import { isAdminAuthenticated } from '@/libs/admin-auth.server'
-import { loadAdminDashboardPage } from '@/libs/admin-dashboard.loader'
 import { PAGE_META } from '@/libs/page-meta-constants'
 
 export const metadata: Metadata = {
@@ -49,25 +45,7 @@ async function AdminPageContent() {
 	return (
 		<main className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto">
 			<PageHeading title={TITLE} description={DESCRIPTION} />
-			<Suspense fallback={<ContentPending />}>
-				<AdminDashboardContent />
-			</Suspense>
 		</main>
-	)
-}
-
-async function AdminDashboardContent() {
-	const { today } = await loadAdminDashboardPage()
-
-	return (
-		<>
-			<LiveRefresh />
-			{today ? (
-				<RecruitmentStatusPanel detail={today} />
-			) : (
-				<p className="text-muted-foreground text-sm">오늘 생성한 모집공고가 없습니다.</p>
-			)}
-		</>
 	)
 }
 

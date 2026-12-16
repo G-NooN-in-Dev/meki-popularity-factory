@@ -1,8 +1,8 @@
 import ContentLoading from '@/components/content-loading'
 import ContentPending from '@/components/content-pending'
 
-const TITLE = '오늘의 모집공고'
-const DESCRIPTION = '오늘의 모집공고 현황입니다.'
+const TITLE = '대시보드'
+const DESCRIPTION = '추가 예정입니다.'
 
 function AdminOverviewLoading() {
 	return (
