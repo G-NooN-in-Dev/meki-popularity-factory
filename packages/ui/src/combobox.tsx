@@ -79,11 +79,17 @@ function ComboboxContent({
 	align = 'start',
 	alignOffset = 0,
 	anchor,
+	/** Drawer 등에 넣을 때 포털 컨테이너 (미지정 시 document.body) */
+	container,
+	onPointerDown,
+	onTouchMove,
 	...props
 }: ComboboxPrimitive.Popup.Props &
-	Pick<ComboboxPrimitive.Positioner.Props, 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'anchor'>) {
+	Pick<ComboboxPrimitive.Positioner.Props, 'side' | 'align' | 'sideOffset' | 'alignOffset' | 'anchor'> &
+	Pick<ComboboxPrimitive.Portal.Props, 'container'>) {
+	// container=null이면 FloatingPortal이 body로 안 가고 대기함 → undefined만 넘김
 	return (
-		<ComboboxPrimitive.Portal>
+		<ComboboxPrimitive.Portal container={container ?? undefined}>
 			<ComboboxPrimitive.Positioner
 				side={side}
 				sideOffset={sideOffset}
@@ -95,6 +101,7 @@ function ComboboxContent({
 				<ComboboxPrimitive.Popup
 					data-slot="combobox-content"
 					data-chips={!!anchor}
+					data-vaul-no-drag=""
 					className={cn(
 						// overflow-y-auto: 목록이 길 때 팝업 자체에서 스크롤 (Select와 동일).
 						// List의 arbitrary max-h(min(--available-height…))는 변수 해석 실패 시 높이 제한이 사라져
@@ -102,6 +109,14 @@ function ComboboxContent({
 						'group/combobox-content bg-popover text-popover-foreground ring-foreground/10 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-background dark:*:data-[slot=input-group]:bg-input/30 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc((--anchor-width)+(--spacing(7)))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-md shadow-md ring-1 duration-100 data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:shadow-none',
 						className
 					)}
+					onPointerDown={(event) => {
+						event.stopPropagation()
+						onPointerDown?.(event)
+					}}
+					onTouchMove={(event) => {
+						event.stopPropagation()
+						onTouchMove?.(event)
+					}}
 					{...props}
 				/>
 			</ComboboxPrimitive.Positioner>

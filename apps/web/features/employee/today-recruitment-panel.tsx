@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@shared/ui/drawer'
 import { Input } from '@shared/ui/input'
 import { Label } from '@shared/ui/label'
+import { Separator } from '@shared/ui/separator'
 import { toast } from '@shared/ui/sonner'
 import { Spinner } from '@shared/ui/spinner'
 import { type FormEvent, useEffect, useMemo, useState, useTransition } from 'react'
@@ -355,16 +356,20 @@ function TodayRecruitmentPanel({ activeEmployees, today, nowIso }: TodayRecruitm
 			</div>
 
 			{/* md+: 현황 | 신청. 모바일은 현황만 */}
-			<div className="flex flex-col gap-10 md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-8">
-				<RecruitmentStatusPanel
-					detail={today}
-					onSelectEmployee={handleSelectEmployee}
-					selectedEmployeeId={selectedEmployeeId}
-					selectDisabled={pending}
-					selectionActions={selectionActions}
-				/>
+			<div className="flex flex-col gap-10 md:grid md:grid-cols-[minmax(0,1fr)_auto_22rem] md:gap-6">
+				<div className="md:bg-muted/40 md:rounded-xl md:p-6">
+					<RecruitmentStatusPanel
+						detail={today}
+						onSelectEmployee={handleSelectEmployee}
+						selectedEmployeeId={selectedEmployeeId}
+						selectDisabled={pending}
+						selectionActions={selectionActions}
+					/>
+				</div>
 
-				<section className="hidden w-full flex-col gap-4 md:sticky md:top-4 md:flex">
+				<Separator orientation="vertical" className="hidden md:block" />
+
+				<section className="md:bg-muted/40 hidden w-full flex-col gap-4 md:sticky md:top-4 md:flex md:self-start md:rounded-xl md:p-6">
 					<h2 className="text-lg font-semibold tracking-tight">신청</h2>
 					<ApplyFormFields
 						idPrefix="desktop"
