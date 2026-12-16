@@ -168,6 +168,7 @@ function RecruitmentCreateForm({
 	const recruitSlots = capacityValue - preferredMembers.length
 	const atCapacity = preferredMembers.length >= capacityValue
 	const inDrawer = Boolean(selectPortalContainer)
+	const sortedActiveEmployees = [...activeEmployees].sort((a, b) => a.name.localeCompare(b.name, 'ko'))
 
 	const startsAtId = `${idPrefix}-recruitment-starts-at`
 	const opensAtId = `${idPrefix}-recruitment-opens-at`
@@ -250,7 +251,7 @@ function RecruitmentCreateForm({
 							</Label>
 							<Combobox
 								multiple
-								items={activeEmployees}
+								items={sortedActiveEmployees}
 								value={preferredMembers}
 								onValueChange={onPreferredMembersChange}
 								itemToStringValue={(employee) => employee.name}

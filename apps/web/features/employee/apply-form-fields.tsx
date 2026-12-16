@@ -60,7 +60,8 @@ function ApplyFormFields({
 	const employeeFieldId = `${idPrefix}-apply-employee`
 	const passwordFieldId = `${idPrefix}-apply-cancel-password`
 	const inDrawer = Boolean(selectPortalContainer)
-	const employeeItems = Object.fromEntries(eligibleEmployees.map((employee) => [String(employee.id), employee.name]))
+	const sortedEmployees = [...eligibleEmployees].sort((a, b) => a.name.localeCompare(b.name, 'ko'))
+	const employeeItems = Object.fromEntries(sortedEmployees.map((employee) => [String(employee.id), employee.name]))
 	const ctaLabel = getApplyCtaLabel({ isOpen, isFull, opensLabel })
 
 	return (
@@ -92,7 +93,7 @@ function ApplyFormFields({
 							className="max-h-72"
 							container={selectPortalContainer ?? undefined}
 						>
-							{eligibleEmployees.map((employee) => (
+							{sortedEmployees.map((employee) => (
 								<SelectItem key={employee.id} value={String(employee.id)}>
 									{employee.name}
 								</SelectItem>
