@@ -8,6 +8,7 @@ type Employee = {
 	status: EmployeeStatus
 	statusReason: string
 	note: string
+	listOrder: number
 }
 
 export type { Employee }

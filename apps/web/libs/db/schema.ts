@@ -13,7 +13,9 @@ const employees = pgTable('employees', {
 	status: employeeStatusEnum('status').notNull().default('active'),
 	/** 휴직/퇴직 사유 (재직이면 빈 문자열) */
 	statusReason: varchar('status_reason', { length: 500 }).notNull().default(''),
-	note: varchar('note', { length: 500 }).notNull().default('')
+	note: varchar('note', { length: 500 }).notNull().default(''),
+	/** 목록 표시 순서. 복직 시 새로 부여해 맨 아래로 보냄 */
+	listOrder: integer('list_order').notNull().default(0)
 })
 
 /**
