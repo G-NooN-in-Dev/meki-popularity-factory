@@ -24,6 +24,8 @@ pnpm --filter web db:migrate    # 마이그레이션 적용
 pnpm --filter web db:studio     # Drizzle Studio
 ```
 
+Vercel 배포 시 `build`가 `db:migrate`에 의존하므로, 해당 환경에 주입된 `DATABASE_URL` / `DATABASE_URL_UNPOOLED`로 마이그레이션이 자동 적용됩니다.
+
 ## 구조
 
 | 경로          | 역할                                      |

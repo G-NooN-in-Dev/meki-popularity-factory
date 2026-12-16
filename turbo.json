@@ -3,8 +3,12 @@
 	"ui": "tui",
 	"globalEnv": ["DATABASE_URL", "DATABASE_URL_UNPOOLED", "NEXT_PUBLIC_SITE_URL", "VERCEL_PROJECT_PRODUCTION_URL"],
 	"tasks": {
+		"db:migrate": {
+			"cache": false,
+			"env": ["DATABASE_URL", "DATABASE_URL_UNPOOLED"]
+		},
 		"build": {
-			"dependsOn": ["^build"],
+			"dependsOn": ["^build", "db:migrate"],
 			"inputs": ["$TURBO_DEFAULT$", ".env*"],
 			"outputs": [".next/**", "!.next/cache/**"]
 		},
