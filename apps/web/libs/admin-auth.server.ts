@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 
 /** 관리자 공유 비밀번호 (서버 전용) */
-const ADMIN_PASSWORD = 'ablume-ent'
+const ADMIN_PASSWORD = '0511'
 
 const ADMIN_SESSION_COOKIE = 'admin_session'
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7 // 7일
