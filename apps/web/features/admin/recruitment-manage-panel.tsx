@@ -250,7 +250,7 @@ function RecruitmentManagePanel({ activeEmployees, today }: RecruitmentManagePan
 						<DrawerTitle>{formTitle}</DrawerTitle>
 						<DrawerDescription>시작·모집시간, 우대 멤버, 설명을 수정할 수 있습니다.</DrawerDescription>
 					</DrawerHeader>
-					<div className="overflow-y-auto overscroll-contain px-4 pb-6" data-vaul-no-drag="">
+					<div className="overflow-y-auto overscroll-contain px-4 pb-6" data-base-ui-swipe-ignore="">
 						<RecruitmentCreateForm
 							idPrefix="mobile"
 							className="flex flex-col gap-6"

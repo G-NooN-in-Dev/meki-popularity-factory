@@ -33,7 +33,7 @@ type ApplyFormFieldsProps = {
 	onSubmit: (event: FormEvent<HTMLFormElement>) => void
 	/** 사이드바용 안내. Drawer는 헤더 description을 쓰므로 생략 */
 	statusHint?: ReactNode
-	/** Drawer Content. 있으면 Select 옵션을 그 안으로 포털 (vaul 스크롤 충돌 방지). 없으면 생략 → body */
+	/** Drawer Content. 있으면 Select 옵션을 그 안으로 포털 (Drawer 스와이프·스크롤 충돌 방지). 없으면 생략 → body */
 	selectPortalContainer?: HTMLElement | null
 }
 

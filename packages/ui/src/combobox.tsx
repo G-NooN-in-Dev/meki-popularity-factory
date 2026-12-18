@@ -101,7 +101,7 @@ function ComboboxContent({
 				<ComboboxPrimitive.Popup
 					data-slot="combobox-content"
 					data-chips={!!anchor}
-					data-vaul-no-drag=""
+					data-base-ui-swipe-ignore=""
 					className={cn(
 						// overflow-y-auto: 목록이 길 때 팝업 자체에서 스크롤 (Select와 동일).
 						// List의 arbitrary max-h(min(--available-height…))는 변수 해석 실패 시 높이 제한이 사라져
