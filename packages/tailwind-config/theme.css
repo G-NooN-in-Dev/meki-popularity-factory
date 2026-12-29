@@ -344,13 +344,13 @@
 */
 .dark {
 	/* 다크: 포도빛 쿨 뉴트럴 (50=가장 어두움) */
-	--color-grayscale-50: #0b0912;
-	--color-grayscale-100: #13101c;
-	--color-grayscale-200: #1e1929;
-	--color-grayscale-300: #2e2740;
-	--color-grayscale-400: #463c5c;
-	--color-grayscale-500: #6b6080;
-	--color-grayscale-600: #9689ad;
+	--color-grayscale-50: #0f0c18;
+	--color-grayscale-100: #171322;
+	--color-grayscale-200: #221c2e;
+	--color-grayscale-300: #322a45;
+	--color-grayscale-400: #493f60;
+	--color-grayscale-500: #6d6283;
+	--color-grayscale-600: #988bae;
 	--color-grayscale-700: #c4b8d4;
 	--color-grayscale-800: #e0d8eb;
 	--color-grayscale-900: #f1ecf7;
