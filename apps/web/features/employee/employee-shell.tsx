@@ -5,7 +5,7 @@ import AppShell from '@/components/app-shell'
 
 const EMPLOYEE_NAV_ITEMS = [
 	{ href: '/employee', label: '오늘의 모집공고', exact: true },
-	{ href: '/employee/list', label: '사원 목록', exact: false }
+	{ href: '/employee/list', label: '사원 명단', exact: false }
 ] as const satisfies readonly AppNavItem[]
 
 function EmployeeShell({ children }: PropsWithChildren) {
