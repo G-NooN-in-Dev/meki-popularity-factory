@@ -123,14 +123,14 @@ function RecruitmentTodayAdminPanel({ detail }: RecruitmentTodayAdminPanelProps)
 				</div>
 			</section>
 
-			<section className="flex flex-col gap-3">
+			<section className="@container flex flex-col gap-3">
 				<h3 className="text-base font-semibold tracking-tight">
 					예비 명단 <span className="text-muted-foreground text-sm font-normal">({waitlistedMembers.length}명)</span>
 				</h3>
 				{waitlistedMembers.length === 0 ? (
 					<p className="text-muted-foreground text-sm">예비 신청자가 없습니다.</p>
 				) : (
-					<ul className="grid w-full grid-cols-2 gap-2">
+					<ul className="flex w-full flex-col gap-2 @xl:grid @xl:grid-cols-2">
 						{waitlistedMembers.map((member) => {
 							const { employeeId, employeeName, id, role, seatOrder } = member
 							return (
