@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 function EmployeeListPage() {
 	return (
 		<main className="flex min-h-0 flex-1 flex-col gap-6 overflow-hidden">
-			<h1 className="shrink-0 text-2xl font-semibold tracking-tight">사원 목록</h1>
+			<h1 className="shrink-0 text-2xl font-semibold tracking-tight">사원 명단</h1>
 			<Suspense fallback={<ContentPending />}>
 				<EmployeeListContent />
 			</Suspense>

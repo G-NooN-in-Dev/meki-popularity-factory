@@ -64,6 +64,20 @@
 			"when": 1797432481483,
 			"tag": "0008_daffy_kronos",
 			"breakpoints": true
+		},
+		{
+			"idx": 9,
+			"version": "7",
+			"when": 1798531772385,
+			"tag": "0009_wandering_siren",
+			"breakpoints": true
+		},
+		{
+			"idx": 10,
+			"version": "7",
+			"when": 1798532105709,
+			"tag": "0010_colorful_thanos",
+			"breakpoints": true
 		}
 	]
 }

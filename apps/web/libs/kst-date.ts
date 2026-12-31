@@ -1,17 +1,22 @@
-/** Asia/Seoul 오프셋 (분). DST 없음 */
-const KST_OFFSET_MINUTES = 9 * 60
+/** Asia/Seoul 오프셋 (ms). DST 없음 */
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000
 
 type KstDayRange = {
-	/** 해당 KST 날짜 00:00:00.000+09:00 */
+	/** 시작 KST 날짜 00:00:00.000+09:00 */
 	start: Date
-	/** 다음 KST 날짜 00:00:00.000+09:00 (exclusive) */
+	/** 종료 KST 날짜 00:00:00.000+09:00 (exclusive) */
 	end: Date
 }
 
+/** `getUTC*()`로 읽으면 KST 값이 나오는 Date. 실제 시각이 아니므로 파일 내부에서만 사용 */
+const toKstClock = (date: Date) => new Date(date.getTime() + KST_OFFSET_MS)
+
+/** KST 연·월·일 00:00 → 실제 Date. month/day가 범위를 넘으면 자동으로 이월 */
+const fromKst = (year: number, month: number, day: number) => new Date(Date.UTC(year, month - 1, day) - KST_OFFSET_MS)
+
 /** UTC Date → KST 연·월·일 */
 function getKstYmd(date: Date) {
-	const kstMs = date.getTime() + KST_OFFSET_MINUTES * 60_000
-	const kst = new Date(kstMs)
+	const kst = toKstClock(date)
 
 	return {
 		year: kst.getUTCFullYear(),
@@ -23,55 +28,49 @@ function getKstYmd(date: Date) {
 /** KST 달력 하루의 [start, end) UTC Date 범위 */
 function getKstDayRange(date: Date): KstDayRange {
 	const { year, month, day } = getKstYmd(date)
-	const start = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0) - KST_OFFSET_MINUTES * 60_000)
-	const end = new Date(start.getTime() + 24 * 60 * 60 * 1000)
-	return { start, end }
+	return { start: fromKst(year, month, day), end: fromKst(year, month, day + 1) }
+}
+
+/** KST 기준 이번 주(월 00:00 ~ 다음 월 00:00) */
+function getKstWeekRange(date: Date): KstDayRange {
+	const { year, month, day } = getKstYmd(date)
+	// 일(0)~토(6) → 월요일부터 지난 일수
+	const daysFromMonday = (toKstClock(date).getUTCDay() + 6) % 7
+	const monday = day - daysFromMonday
+
+	return { start: fromKst(year, month, monday), end: fromKst(year, month, monday + 7) }
+}
+
+/** KST 기준 이번 달(1일 00:00 ~ 다음 달 1일 00:00) */
+function getKstMonthRange(date: Date): KstDayRange {
+	const { year, month } = getKstYmd(date)
+	return { start: fromKst(year, month, 1), end: fromKst(year, month + 1, 1) }
 }
 
 /**
  * `<input type="datetime-local">` 값(`YYYY-MM-DDTHH:mm`)을 KST로 해석해 Date로 변환.
- * 잘못된 형식이면 null.
+ * 잘못된 형식이거나 존재하지 않는 날짜면 null.
  */
 function parseKstDateTimeLocal(value: string): Date | null {
-	const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value.trim())
+	const input = value.trim()
 
-	if (!match) {
+	if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(input)) {
 		return null
 	}
 
-	const year = Number(match[1])
-	const month = Number(match[2])
-	const day = Number(match[3])
-	const hour = Number(match[4])
-	const minute = Number(match[5])
+	const date = new Date(`${input}:00+09:00`)
 
-	if (
-		!Number.isInteger(year) ||
-		!Number.isInteger(month) ||
-		!Number.isInteger(day) ||
-		!Number.isInteger(hour) ||
-		!Number.isInteger(minute)
-	) {
+	if (Number.isNaN(date.getTime())) {
 		return null
 	}
 
-	if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59) {
-		return null
-	}
-
-	return new Date(Date.UTC(year, month - 1, day, hour, minute, 0, 0) - KST_OFFSET_MINUTES * 60_000)
+	// 2월 31일처럼 다음 달로 이월된 날짜는 원래 입력과 달라지므로 걸러진다
+	return toKstDateTimeLocalValue(date) === input ? date : null
 }
 
 /** Date → KST `datetime-local` 입력값 */
 function toKstDateTimeLocalValue(date: Date): string {
-	const { year, month, day } = getKstYmd(date)
-	const kstMs = date.getTime() + KST_OFFSET_MINUTES * 60_000
-	const kst = new Date(kstMs)
-	const hour = kst.getUTCHours()
-	const minute = kst.getUTCMinutes()
-
-	const pad = (n: number) => String(n).padStart(2, '0')
-	return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`
+	return toKstClock(date).toISOString().slice(0, 16)
 }
 
 /**
@@ -79,29 +78,13 @@ function toKstDateTimeLocalValue(date: Date): string {
  * `datetime-local` 형식(`YYYY-MM-DDTHH:mm`)으로 만든다. 잘못된 형식이면 null.
  */
 function buildKstDateTimeLocalFromTime(time: string, baseDate: Date = new Date()): string | null {
-	const match = /^(\d{2}):(\d{2})(?::\d{2})?$/.exec(time.trim())
-
-	if (!match) {
-		return null
-	}
-
-	const hour = Number(match[1])
-	const minute = Number(match[2])
-
-	if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour > 23 || minute > 59) {
-		return null
-	}
-
-	const { year, month, day } = getKstYmd(baseDate)
-	const pad = (n: number) => String(n).padStart(2, '0')
-	return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`
+	const match = /^((?:[01]\d|2[0-3]):[0-5]\d)(?::\d{2})?$/.exec(time.trim())
+	return match ? `${formatKstDate(baseDate)}T${match[1]}` : null
 }
 
 /** Date → KST 달력 날짜 라벨 (`YYYY-MM-DD`) */
 function formatKstDate(date: Date | string = new Date()): string {
-	const { year, month, day } = getKstYmd(toDate(date))
-	const pad = (n: number) => String(n).padStart(2, '0')
-	return `${year}-${pad(month)}-${pad(day)}`
+	return toKstClock(toDate(date)).toISOString().slice(0, 10)
 }
 
 /** RSC → 클라로 넘어온 Date|ISO 문자열을 Date로 통일 */
@@ -127,6 +110,9 @@ export {
 	formatKstDate,
 	formatKstDateTime,
 	getKstDayRange,
+	getKstMonthRange,
+	getKstWeekRange,
+	getKstYmd,
 	parseKstDateTimeLocal,
 	toDate,
 	toKstDateTimeLocalValue

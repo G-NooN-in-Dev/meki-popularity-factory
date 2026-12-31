@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, gte, lt } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, lt } from 'drizzle-orm'
 
 import { getDb } from '@/libs/db.server'
-import { employees, recruitment, recruitmentMembers } from '@/libs/db/schema'
+import { employees, recruitment, recruitmentMembers, recruitmentResults } from '@/libs/db/schema'
 import { getKstDayRange } from '@/libs/kst-date'
 import { isSeatedRecruitmentRole } from '@/libs/recruitment-constants'
 import { buildSeatLayout, type SeatOccupant } from '@/libs/recruitment-seats'
@@ -24,15 +24,67 @@ function isRecruitmentError(error: unknown): error is RecruitmentError {
 }
 
 /**
+ * 공고 삭제 직전, 그 시점 최종 배치를 recruitment_results에 남긴다.
+ * 같은 공고를 다시 집계해도 unique(recruitmentId, employeeId)로 중복 반영되지 않는다.
+ */
+async function settleRecruitment(recruitmentId: number): Promise<void> {
+	const db = getDb()
+	const [row] = await db
+		.select({ startsAt: recruitment.startsAt })
+		.from(recruitment)
+		.where(eq(recruitment.id, recruitmentId))
+		.limit(1)
+
+	if (!row) {
+		return
+	}
+
+	const members = await getRecruitmentMembers(recruitmentId)
+
+	if (members.length === 0) {
+		return
+	}
+
+	await db
+		.insert(recruitmentResults)
+		.values(
+			members.map((member) => ({
+				recruitmentId,
+				employeeId: member.employeeId,
+				role: member.role,
+				startsAt: row.startsAt
+			}))
+		)
+		.onConflictDoNothing({
+			target: [recruitmentResults.recruitmentId, recruitmentResults.employeeId]
+		})
+}
+
+/**
  * KST 오늘 0시보다 시작 시각이 이른 공고를 삭제한다.
- * 멤버 행은 recruitment FK onDelete cascade로 함께 지워진다.
+ * 삭제 전에 최종 배치를 집계하고, 멤버 행은 recruitment FK onDelete cascade로 함께 지워진다.
  * 별도 스케줄러 없이, 공고를 읽거나 바꿀 때마다 실행해 자정 이후 지난 공고가 남지 않게 한다.
  */
 async function deleteExpiredRecruitment(now: Date): Promise<void> {
 	const db = getDb()
 	const { start } = getKstDayRange(now)
 
-	await db.delete(recruitment).where(lt(recruitment.startsAt, start))
+	const expired = await db.select({ id: recruitment.id }).from(recruitment).where(lt(recruitment.startsAt, start))
+
+	for (const row of expired) {
+		await settleRecruitment(row.id)
+	}
+
+	if (expired.length === 0) {
+		return
+	}
+
+	await db.delete(recruitment).where(
+		inArray(
+			recruitment.id,
+			expired.map((row) => row.id)
+		)
+	)
 }
 
 /** startsAt 기준 금일(KST) 공고 1건 (최신) */
@@ -235,6 +287,7 @@ export {
 	promoteWaitlistedIntoOpenSeats,
 	recruitmentError,
 	renumberWaitlist,
+	settleRecruitment,
 	splitMembers
 }
 export type { RecruitmentError }

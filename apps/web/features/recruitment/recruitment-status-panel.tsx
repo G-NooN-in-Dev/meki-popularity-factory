@@ -89,7 +89,7 @@ function RecruitmentStatusPanel({
 				) : null}
 			</section>
 
-			<section className="flex flex-col gap-3">
+			<section className="@container flex flex-col gap-3">
 				<h2 className="text-lg font-semibold tracking-tight">예비 명단</h2>
 				{waitlistedMembers.length === 0 ? (
 					<Card size="sm" className="bg-transparent shadow-none">
@@ -98,7 +98,7 @@ function RecruitmentStatusPanel({
 						</CardContent>
 					</Card>
 				) : (
-					<ul className="grid grid-cols-2 gap-2">
+					<ul className="flex flex-col gap-2 @xl:grid @xl:grid-cols-2">
 						{waitlistedMembers.map((member) => {
 							const waitlistNumber = getWaitlistNumber(member.seatOrder, recruitment.capacity, member.role)
 							const selected = member.employeeId === selectedEmployeeId

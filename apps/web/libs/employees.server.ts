@@ -33,7 +33,7 @@ async function getNextListOrder(db: EmployeesDb): Promise<number> {
 	return (row?.maxOrder ?? 0) + 1
 }
 
-/** 사원 목록 (listOrder순, 동점이면 id순) */
+/** 사원 명단 (listOrder순, 동점이면 id순) */
 async function getEmployees(): Promise<Employee[]> {
 	const db = getDb()
 	return db.select().from(employees).orderBy(asc(employees.listOrder), asc(employees.id))

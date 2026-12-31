@@ -44,7 +44,7 @@ const tabItems = [
 	triggerClassName: string
 }>
 
-/** 재직 / 휴직 / 퇴직 상태별 사원 목록 탭 */
+/** 재직 / 휴직 / 퇴직 상태별 사원 명단 탭 */
 function EmployeeStatusTabs({ employees }: EmployeeStatusTabsProps) {
 	return (
 		<Tabs defaultValue="active" className="flex min-h-0 flex-1 flex-col gap-4 overflow-hidden">

@@ -213,23 +213,23 @@ function RecruitmentManagePanel({ activeEmployees, today }: RecruitmentManagePan
 
 	return (
 		<>
-			{/* md 미만: 상단 CTA → Drawer */}
-			<div className="mb-6 flex flex-col gap-3 md:hidden">
+			{/* tab 미만: 상단 CTA → Drawer. */}
+			<div className="tab:hidden mb-6 flex flex-col gap-3">
 				<Button type="button" disabled={pending} onClick={() => setFormDrawerOpen(true)}>
 					{formTitle}
 				</Button>
 			</div>
 
-			{/* md+: 현황 | 수정 폼. 모바일은 현황만 */}
-			<div className="flex flex-col gap-10 md:grid md:grid-cols-[minmax(0,1fr)_auto_28rem] md:gap-6">
-				<section className="md:bg-muted/40 flex flex-col gap-4 md:rounded-xl md:p-6">
+			{/* tab+: 현황 | 수정 폼. 그보다 좁으면 현황만 */}
+			<div className="tab:grid tab:grid-cols-[minmax(0,1fr)_auto_28rem] tab:gap-6 flex flex-col gap-10">
+				<section className="tab:bg-muted/40 tab:rounded-xl tab:p-6 flex flex-col gap-4">
 					<h2 className="text-lg font-semibold tracking-tight">오늘의 공고</h2>
 					<RecruitmentTodayAdminPanel detail={today} />
 				</section>
 
-				<Separator orientation="vertical" className="hidden md:block" />
+				<Separator orientation="vertical" className="tab:block hidden" />
 
-				<section className="md:bg-muted/40 hidden w-full flex-col gap-4 md:sticky md:top-4 md:flex md:self-start md:rounded-xl md:p-6">
+				<section className="tab:bg-muted/40 tab:sticky tab:top-4 tab:flex tab:self-start tab:rounded-xl tab:p-6 hidden w-full flex-col gap-4">
 					<h2 className="text-lg font-semibold tracking-tight">{formTitle}</h2>
 					<RecruitmentCreateForm idPrefix="desktop" className="flex flex-col gap-6" {...formProps} />
 				</section>
