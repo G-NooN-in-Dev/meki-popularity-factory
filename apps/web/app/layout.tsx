@@ -6,7 +6,7 @@ import type { PropsWithChildren } from 'react'
 
 import { AppToaster } from '@/components/app-toaster'
 import { ThemeProvider } from '@/components/theme-provider'
-import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/libs/site-constants'
+import { SITE_DESCRIPTION, SITE_IMAGE, SITE_NAME, SITE_URL } from '@/libs/site-constants'
 
 export const metadata: Metadata = {
 	metadataBase: new URL(SITE_URL),
@@ -15,9 +15,14 @@ export const metadata: Metadata = {
 		template: `%s | ${SITE_NAME}`
 	},
 	description: SITE_DESCRIPTION,
+	icons: {
+		icon: SITE_IMAGE,
+		apple: SITE_IMAGE
+	},
 	// title/description은 각 page의 metadata를 쓰고, 여기선 공통 OG만 둡니다.
 	openGraph: {
 		siteName: SITE_NAME,
+		images: [{ url: SITE_IMAGE, alt: SITE_NAME }],
 		locale: 'ko_KR',
 		type: 'website'
 	}
