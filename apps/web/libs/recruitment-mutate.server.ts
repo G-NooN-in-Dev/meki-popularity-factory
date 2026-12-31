@@ -17,7 +17,8 @@ import {
 	getTodayRecruitment,
 	promoteWaitlistedIntoOpenSeats,
 	recruitmentError,
-	renumberWaitlist
+	renumberWaitlist,
+	settleRecruitment
 } from '@/libs/recruitment-query.server'
 import type { Recruitment } from '@/libs/recruitment-types'
 
@@ -222,11 +223,12 @@ async function updateRecruitment(input: UpdateRecruitmentInput): Promise<Recruit
 	return updated
 }
 
-/** 금일 공고 삭제 (멤버는 FK cascade로 함께 삭제) */
+/** 금일 공고 삭제. 최종 배치를 집계한 뒤 지우며, 멤버는 FK cascade로 함께 삭제된다. */
 async function deleteRecruitment(recruitmentId: number): Promise<void> {
 	const row = await getEditableTodayRecruitmentRow(recruitmentId)
 	const db = getDb()
 
+	await settleRecruitment(row.id)
 	await db.delete(recruitment).where(eq(recruitment.id, row.id))
 }
 
